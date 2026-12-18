@@ -1,0 +1,23 @@
+{
+  "name": "Night owl",
+  "base": "Dark",
+  "page": "#011627",
+  "bar": "#010F1C",
+  "ink": "#D6DEEB",
+  "muted": "#8A9BB2",
+  "accent": "#82AAFF",
+  "code_bg": "#0B2942",
+  "selection": "#2A4D6A",
+  "tab_inactive": "#8A9BB2",
+  "danger": "#F78C8A",
+  "syntax": {
+    "heading": "#82AAFF",
+    "strong": "#D6DEEB",
+    "emphasis": "#D6DEEB",
+    "code": "#ADDB67",
+    "link": "#7FDBCA",
+    "list": "#C792EA",
+    "quote": "#8A9BB2",
+    "marker": "#7A9090"
+  }
+}

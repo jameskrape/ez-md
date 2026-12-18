@@ -1,0 +1,6 @@
+{
+  "name": "Compact",
+  "base_size": 16,
+  "line_width": 72,
+  "typography": { "body_line_height": 1.45 }
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ez-md</title>
+  <!-- 16 unit grid (4 px per unit here) so every edge lands on a pixel at 16 px. -->
+  <!-- Page, bottom right corner folded away. -->
+  <path fill="#2B59C3" d="M0 0h64v36L36 64H0z"/>
+  <!-- Heading hash; its fourth crossing is under the fold. -->
+  <path fill="#FAFAF7" d="M16 8h8v8h16V8h8v8h8v8h-8v12h-8V24H24v16h12v8H24v8h-8v-8H8v-8h8V24H8v-8h8z"/>
+  <!-- The folded corner. -->
+  <path fill="#7FA7F5" d="M36 36h28L36 64z"/>
+</svg>

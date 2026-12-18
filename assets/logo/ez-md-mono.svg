@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>ez-md</title>
+  <!-- One color: the hash is cut out of the page, the fold is set off by a one unit gap. -->
+  <path fill="#1D2126" fill-rule="evenodd" d="M0 0h64v36H36v28H0zM16 8v8H8v8h8v16H8v8h8v8h8v-8h12v-8H24V24h16v12h8V24h8v-8h-8V8h-8v8H24V8zM40 40h20L40 60z"/>
+</svg>

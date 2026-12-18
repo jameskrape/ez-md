@@ -1,0 +1,83 @@
+# Files that must never be committed.
+
+# Local environment files hold secrets; the example file documents the keys.
+.env*
+!.env.example
+
+# Per-machine agent state: personal permissions and scratch worktrees.
+.claude/settings.local.json
+.claude/worktrees/
+
+# GSD planning state is one machine's working memory, not project history.
+.planning/
+.gsd/
+
+# Secrets and key material never belong in git.
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+credentials*.json
+# Public-safety words too private to publish even in a list (read by scripts/check.sh).
+scripts/blocklist.local.txt
+
+# Operating system clutter.
+.DS_Store
+Thumbs.db
+
+# Language sections: uncomment the ones this repository uses.
+
+# Node: installed dependencies, build output, coverage and logs.
+# node_modules/
+# dist/
+# build/
+# coverage/
+# *.log
+
+# Python: bytecode, virtual environments, tool caches and build output.
+# __pycache__/
+# *.py[cod]
+# .venv/
+# .pytest_cache/
+# .mypy_cache/
+# .ruff_cache/
+# dist/
+# *.egg-info/
+
+# Go: compiled binaries, test binaries and coverage profiles.
+# /bin/
+# *.test
+# *.out
+
+# Rust build output
+/target/
+
+# Local agent rule files; never committed.
+CLAUDE.md
+AGENTS.md
+.impeccable/
+
+# Kept in the working clone, never published: image tooling, agent config
+# and test harnesses that drive the app's window.
+.claude/
+scripts/readme-images.sh
+scripts/readme-images.html
+scripts/capture.sh
+scripts/drive.ps1
+scripts/run-background.ps1
+scripts/borderless-check.ps1
+scripts/make-logo.ps1
+
+# More files that must never be committed.
+id_*
+*.tfstate
+*.tfstate.*
+*.tfvars
+kubeconfig
+*.kubeconfig
+*.p12
+*.pfx
+*.sql
+*.dump
+*.har
+cookies*.txt

@@ -1,0 +1,7 @@
+{
+  "name": "Roomy",
+  "reading_face": "sans",
+  "base_size": 20,
+  "line_width": 60,
+  "typography": { "body_line_height": 1.7 }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Forest",
+  "base": "Dark",
+  "page": "#18211D",
+  "bar": "#121915",
+  "ink": "#E2E6DA",
+  "muted": "#93A397",
+  "accent": "#D9A94E",
+  "code_bg": "#212C27",
+  "selection": "#34503F",
+  "tab_inactive": "#93A397",
+  "syntax": {
+    "heading": "#CFE3C4",
+    "strong": "#E2E6DA",
+    "emphasis": "#E2E6DA",
+    "code": "#B9D8A6",
+    "link": "#8FC9A0",
+    "list": "#D9A94E",
+    "quote": "#93A397",
+    "marker": "#7E8E82"
+  }
+}

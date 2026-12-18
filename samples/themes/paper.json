@@ -1,0 +1,21 @@
+{
+  "name": "Paper",
+  "base": "Light",
+  "page": "#F0EEE8",
+  "bar": "#E2DFD7",
+  "ink": "#24221F",
+  "muted": "#5B5852",
+  "accent": "#8C2F39",
+  "code_bg": "#E6E3DC",
+  "selection": "#CCD6E6",
+  "danger": "#A3241B",
+  "tab_inactive": "#5B5852",
+  "syntax": {
+    "heading": "#24221F",
+    "link": "#8C2F39",
+    "code": "#24221F",
+    "list": "#8C2F39",
+    "quote": "#5B5852",
+    "marker": "#6E6A63"
+  }
+}
