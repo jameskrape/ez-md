@@ -106,7 +106,10 @@ impl Autosave {
         let millis = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_millis());
-        let prefix = format!("{}-{millis}-", std::process::id());
+        // The counter keeps two runs in one process and one millisecond apart.
+        static RUNS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = RUNS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let prefix = format!("{}-{millis}-{n}-", std::process::id());
         let lock = private_dir(&dir)
             .ok()
             .and_then(|_| take_lock(&dir.join(format!("{prefix}lock"))));
@@ -341,6 +344,18 @@ mod tests {
         let _auto = Autosave::new(rec.clone());
         assert!(!old.exists(), "an hour-old temp file is a crash leftover");
         assert!(fresh.exists(), "a fresh one may belong to a live window");
+    }
+
+    /// Two runs started in the same millisecond still get their own files.
+    #[test]
+    fn two_runs_never_share_a_prefix() {
+        let tmp = tempfile::tempdir().unwrap();
+        let rec = tmp.path().join("recovery");
+        let mut seen = std::collections::HashSet::new();
+        for _ in 0..200 {
+            let a = Autosave::new(rec.clone());
+            assert!(seen.insert(a.prefix.clone()), "shared {}", a.prefix);
+        }
     }
 
     #[test]
