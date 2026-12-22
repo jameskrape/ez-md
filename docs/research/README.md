@@ -2,7 +2,9 @@
 
 Briefs that ground ez-md's design and features in published work on reading, vision, editing and
 interface design, written on 2026-12-05. They are why the project can say what a design choice is
-for and where that reason comes from, and where a choice is taste and no more.
+for and where that reason comes from, and where a choice is taste and no more. Rule codes (R-...)
+and review, round and drive test numbers in the briefs refer to the design record, which is not
+published.
 
 ## The briefs
 

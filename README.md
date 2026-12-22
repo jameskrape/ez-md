@@ -306,9 +306,10 @@ Windows):
 bash scripts/check.sh
 ```
 
-Code comments cite rule codes (R-...) and review numbers from the design
-record, which is not published. This is a personal project shared to show
-how it is made; it does not take contributions.
+Code comments and the research briefs cite rule codes (R-...) and review,
+round and drive test numbers from the design record, which is not
+published. This is a personal project shared to show how it is made; it
+does not take contributions.
 
 The Dracula theme follows the [Dracula](https://draculatheme.com) palette,
 and the Night owl sample theme follows Sarah Drasner's Night Owl.

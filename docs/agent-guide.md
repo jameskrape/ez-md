@@ -118,7 +118,7 @@ questions that are answered.
   file is never changed. To align only as the Markdown says, set it to
   `"markdown"`. A column counts as numbers when most of its filled cells
   are; empty cells and the placeholders n/a, -, ?, TBD and none count as
-  blank (R-Q18).
+  blank.
 - "Does text feel crowded?" `typography.letter_spacing` widens letters and,
   following it, words (0.12 is the WCAG value; the popup steps by 0.06).
   Leave `typography.word_spacing` null unless they ask: set under letter
