@@ -466,6 +466,11 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// `write_atomic`, returning the stamp of the bytes written, taken before the rename
 /// so an outside write right after it is never adopted as ours (review 04 S7).
 fn write_atomic_stamped(path: &Path, bytes: &[u8]) -> io::Result<Option<Stamp>> {
+    // Windows refuses the rename over a read-only file; elsewhere it succeeds
+    // in a writable folder, so refuse here too and every system agrees.
+    if std::fs::metadata(path).is_ok_and(|m| m.permissions().readonly()) {
+        return Err(io::Error::from(io::ErrorKind::PermissionDenied));
+    }
     let dir = match path.parent() {
         Some(d) if !d.as_os_str().is_empty() => d,
         _ => Path::new("."),
@@ -1022,7 +1027,6 @@ mod tests {
         assert_eq!(lossy.save_route(false), SaveRoute::Dialog);
     }
 
-    #[cfg(windows)]
     #[test]
     fn a_failed_save_leaves_the_target_bytes_alone() {
         let dir = tempfile::tempdir().unwrap();
@@ -1030,7 +1034,7 @@ mod tests {
         touch(&p, "original\n");
         let mut d = Document::load(&p, Mode::Live).unwrap();
         d.text.push_str("edit\n");
-        // A read-only target makes the rename over it fail on Windows.
+        // A read-only target refuses the save on every system.
         let mut perm = std::fs::metadata(&p).unwrap().permissions();
         perm.set_readonly(true);
         std::fs::set_permissions(&p, perm.clone()).unwrap();

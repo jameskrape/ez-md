@@ -2402,10 +2402,6 @@ mod tests {
         let mut perms = std::fs::metadata(&path).unwrap().permissions();
         perms.set_readonly(true);
         std::fs::set_permissions(&path, perms.clone()).unwrap();
-        // Root (as in CI containers) may write a read-only file: nothing refuses the save.
-        if std::fs::OpenOptions::new().write(true).open(&path).is_ok() {
-            return;
-        }
         let ctx = egui::Context::default();
         crate::fonts::install(&ctx, None, None);
         let mut app = test_app();
