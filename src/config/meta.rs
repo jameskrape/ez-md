@@ -1072,6 +1072,18 @@ pub fn leaves(v: &serde_json::Value, prefix: &str, out: &mut Vec<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The README states both counts; they must match the code.
+    #[test]
+    fn the_readme_counts_match_the_settings_and_palette() {
+        let readme = include_str!("../../README.md");
+        let claim = format!(
+            "{} settings and {} palette roles",
+            SETTINGS.len(),
+            PALETTE.len()
+        );
+        assert!(readme.contains(&claim), "README should say \"{claim}\"");
+    }
     use crate::settings::Settings;
 
     #[test]

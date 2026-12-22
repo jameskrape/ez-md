@@ -96,7 +96,7 @@ own, with no restart:
 
 What there is to change:
 
-- **122 settings and 22 palette roles,** from the heading scale and line
+- **122 settings and 23 palette roles,** from the heading scale and line
   heights to the bar's height, the corner's colors, tab behavior and every
   shortcut. All of them are on the **All settings** page with plain labels,
   and all of them live in one `settings.json` with a JSON Schema beside it.
@@ -250,8 +250,9 @@ written to `settings-notices.txt` for you or your agent to read.
   window you already have.
 
 Things it does not do: export to HTML or PDF, spell check, plugins, sync, or
-fetch remote images. Live styling stops at 300 KB; larger files open in
-Source.
+fetch remote images. Live styling stops at 300 KB (the `files.live_max_kb`
+setting), so a larger file in Live shows as Source, and Read stops editing
+above 256 KB.
 
 ## Keyboard
 
@@ -280,8 +281,9 @@ Source.
 Each formatting key works in every mode and toggles: press it again to take
 the format off.
 
-Each shortcut can be rebound, given a second chord, or turned off in
-`settings.json`.
+Each shortcut in the `shortcuts` table can be rebound, given a second
+chord, or turned off in `settings.json`. Tab and Shift+Tab, Esc then Tab,
+Enter and F3 in Find, and the menu keys are fixed.
 
 ## Build and run
 

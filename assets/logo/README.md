@@ -1,11 +1,10 @@
 # ez-md logo
 
 The mark is a page with a Markdown heading hash on it, and the page's bottom
-right corner is folded over: the same dog-eared corner that sits at the bottom
-right of the app window as its two triangle buttons. The fold covers the
-hash's fourth crossing, so the hash and the corner are one shape, and the
-triangle cut away under the fold is the second triangle. It is drawn on a 16
-unit grid so every straight edge lands on a pixel at 16 px.
+right corner is folded over, like the dog-ear on the mode tab in the app's
+corner. The fold covers the hash's fourth crossing, so the hash and the
+corner are one shape. It is drawn on a 16 unit grid so every straight edge
+lands on a pixel at 16 px.
 
 ## Colors
 

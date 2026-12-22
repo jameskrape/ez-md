@@ -12,7 +12,7 @@ Design briefs (how people read, see, edit and find controls):
 
 | Brief | Topic | Strongest finding |
 |---|---|---|
-| [reading-typography.md](reading-typography.md) | Line length, text size, line height, serif or sans, headings, paragraph spacing, wide windows | Readers rated 55 characters per line easiest and read 100 fastest with comprehension unchanged ([Dyson and Kipping 1998](https://journals.uc.edu/index.php/vl/article/view/5671)), so the 70 default is the fast end of comfortable; with 104 readers, comprehension was better at 18 points and above ([Rello, Pielot and Marcos 2016](https://doi.org/10.1145/2858036.2858204)), which challenges the 16 default. |
+| [reading-typography.md](reading-typography.md) | Line length, text size, line height, serif or sans, headings, paragraph spacing, wide windows | Readers rated 55 characters per line easiest and read 100 fastest with comprehension unchanged ([Dyson and Kipping 1998](https://journals.uc.edu/index.php/vl/article/view/5671)), so the 70 default is the fast end of comfortable; with 104 readers, comprehension was better at 18 points and above ([Rello, Pielot and Marcos 2016](https://doi.org/10.1145/2858036.2858204)), which challenged the 16 point default (it is now 18). |
 | [themes-and-contrast.md](themes-and-contrast.md) | Dark and light for reading and long sessions, WCAG and APCA thresholds, muted text, syntax colour, eye strain myths, the system theme | The advantage of dark text on light "linearly increased with decreasing character size" ([Piepenbrock, Mayr and Buchner 2014](https://doi.org/10.1177/0018720813515509)) and comes from luminance, not polarity ([Buchner, Mayr and Brandt 2009](https://doi.org/10.1080/00140130802641635)); fatigue does not differ, so the dark themes' small muted labels are the weak spot and "easier on the eyes" is not a claim to make. |
 | [editing-modes.md](editing-modes.md) | Rendered editing against markup, live preview, hidden markers, mode switching, formatting shortcuts, writers and developers | 40 researchers wrote more text with fewer formatting errors in a word processor than in markup ([Knauff and Nejasmic 2014](https://doi.org/10.1371/journal.pone.0115069); analogue), and most of 251 experienced Word users rarely used shortcuts ([Lane et al. 2005](https://doi.org/10.1207/s15327590ijhc1802_1)): Read as a word processor is backed, and its formatting must be reachable by pointer. |
 | [minimal-chrome.md](minimal-chrome.md) | Chrome-less windows, progressive disclosure, hidden and visible controls, the corner, the popup, tabs in the bar, spatial memory | Hidden navigation was used in 27% of desktop cases against 48% when visible, with tasks at least 39% slower ([Pernice and Budiu 2016](https://www.nngroup.com/articles/hamburger-menus/); analogue), while icon-only controls recover by the second session ([Wiedenbeck 1999](https://doi.org/10.1080/014492999119129)): the corner needs introducing once. |
@@ -32,7 +32,8 @@ Inclusive design and feature briefs:
 - **Each brief was written by one agent with web search**, working to the owner's request to
   "back a lot of the key design elements ... in research" and to make sure features "will help my
   workflow and others' workflows too".
-- **Sources are linked, by DOI where one was confirmed.** For these four briefs, 52 DOIs were
+- **Sources are linked, by DOI where one was confirmed.** For the first four briefs (reading
+  typography, themes and contrast, editing modes, minimal chrome), 52 DOIs were
   resolved through the Crossref API and each matched on title, authors and year. Quotes and
   figures come from abstracts read through Crossref, OpenAlex, PubMed or the publisher or
   university record, or from a direct fetch of the page (W3C, Nielsen Norman Group, product

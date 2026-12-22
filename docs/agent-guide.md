@@ -4,7 +4,9 @@ You are reading this because the person you work with clicked "Talk to
 your AI to set up" (on first start) or "Ask your agent" (in settings) in
 ez-md, a small Markdown viewer and editor, and pasted a prompt asking you to
 follow this file. The window is usually open beside you, so each change you
-make shows at once. It works the same for Claude Code, Codex or
+make shows at once. The copy in the config dir ends with a reference the app
+writes (every setting, palette role and shortcut, with defaults); "the end of
+this file" means that reference. It works the same for Claude Code, Codex or
 any other agent that can read and write files.
 
 ## Your job
@@ -298,8 +300,9 @@ and the app starts from defaults; recover from it or from your backup.
 A profile is a named, partial `settings.json` stored under `profiles`. While
 it is active, its keys override the base settings; everything else stays as
 in the base. The person switches profiles in the settings popup (the three dots
-by the corner, or Ctrl+,) under "Profile", which appears once a
-profile exists, and the choice is remembered. A profile cannot set
+by the corner, or Ctrl+,) under "Profile", and the choice is remembered.
+The picker always lists the built-in "Wide spacing" profile, so do not give
+a new profile that name. A profile cannot set
 `profile`, `profiles`, `session` or `window`. A change the person makes in
 the app while a profile is active is saved into that profile. Only one
 profile is active at a time; profiles do not stack. A `colors` object in a
@@ -366,7 +369,7 @@ not there), for example `themes/harbor.json`:
   app's own widget style), and the reverse.
 - The roles are listed at the end of this file. Colors are `"#RRGGBB"`;
   `shadow` is `"#RRGGBBAA"` or `"none"`.
-- The new theme shows in the settings popup's theme row and in "More
+- The new theme shows in the settings popup's theme row and in "All
   settings". Select it by setting `"theme": "Harbor"`.
 
 ## Recipes
@@ -419,8 +422,8 @@ them pick in the app. A candidate is a theme or a profile.
    installed, or a value the app would have to correct is exit code 2 with
    `reasons`. A `theme` in a profile candidate must be built in or already in
    `themes` (not `System`). Vary one or two things per round (the font, then
-   the size), so the person can tell what made the difference. This is an
-   untested idea. The app never creates a profile: for a new named one, add
+   the size), so the person can tell what made the difference.
+   The app never creates a profile: for a new named one, add
    it under `profiles`, set `profile` to it, then run the comparison, and
    the pick lands in it.
 2. Run, with absolute paths or from the scratch folder:
