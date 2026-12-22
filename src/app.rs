@@ -157,6 +157,35 @@ fn file_name(p: &Path) -> String {
         .unwrap_or_else(|| p.display().to_string())
 }
 
+/// What a failed save says: what to do, not the system's code (drive AE-11).
+/// A refused Save as names the picked file and asks for another name; a
+/// refused save in place points at Save as (`chord`, empty when unbound).
+fn save_failed_message(
+    title: &str,
+    picked: Option<&Path>,
+    e: &std::io::Error,
+    chord: &str,
+) -> String {
+    let name = picked.map_or_else(|| title.to_owned(), file_name);
+    if e.kind() != std::io::ErrorKind::PermissionDenied {
+        return format!("Couldn't save {name}: {e}");
+    }
+    match (picked, e.get_ref()) {
+        (Some(_), Some(why)) => format!("Couldn't save {name}: {why}"),
+        (Some(_), None) => format!("Couldn't save {name}: it can't be changed. Pick another name."),
+        (None, _) => {
+            let how = if chord.is_empty() {
+                String::new()
+            } else {
+                format!(" ({chord})")
+            };
+            format!(
+                "Couldn't save {name}: it can't be changed. Use Save as{how} to keep your changes."
+            )
+        }
+    }
+}
+
 impl EzApp {
     pub fn new(
         cc: &eframe::CreationContext<'_>,
@@ -579,9 +608,9 @@ impl EzApp {
             );
             return false;
         }
-        let result = if dialog && let Some(answer) = crate::drive::dialog() {
-            match answer.first() {
-                Some(p) => doc.save_as(p),
+        let picked: Option<PathBuf> = if dialog && let Some(answer) = crate::drive::dialog() {
+            match answer.into_iter().next() {
+                Some(p) => Some(p),
                 None => return false,
             }
         } else if dialog {
@@ -593,11 +622,15 @@ impl EzApp {
                 dialog = dialog.set_directory(dir);
             }
             match dialog.save_file() {
-                Some(p) => doc.save_as(&p),
+                Some(p) => Some(p),
                 None => return false,
             }
         } else {
-            doc.save()
+            None
+        };
+        let result = match &picked {
+            Some(p) => doc.save_as(p),
+            None => doc.save(),
         };
         match result {
             Ok(()) => {
@@ -609,20 +642,8 @@ impl EzApp {
                 true
             }
             Err(e) => {
-                let name = doc.title();
-                // Say what to do, not the system's code (drive AE-11).
-                let msg = if e.kind() == std::io::ErrorKind::PermissionDenied {
-                    let chord = self.settings.shortcuts.label(Action::SaveAs);
-                    let how = match chord.is_empty() {
-                        true => String::new(),
-                        false => format!(" ({chord})"),
-                    };
-                    format!(
-                        "Couldn't save {name}: it can't be changed. Use Save as{how} to keep your changes."
-                    )
-                } else {
-                    format!("Couldn't save {name}: {e}")
-                };
+                let chord = self.settings.shortcuts.label(Action::SaveAs);
+                let msg = save_failed_message(&doc.title(), picked.as_deref(), &e, &chord);
                 self.toast.error(ctx, msg);
                 false
             }
@@ -2390,6 +2411,32 @@ mod tests {
             frames_at(&ctx, &mut app, vec![b(false)], big);
             assert_eq!(app.tabs.docs[0].text, "disk\n", "{mode:?}");
         }
+    }
+
+    /// A refused Save as names the file that was picked and asks for another
+    /// name, rather than sending the user back to Save as.
+    #[test]
+    fn a_refused_save_as_names_the_picked_file() {
+        let denied = std::io::Error::from(std::io::ErrorKind::PermissionDenied);
+        let picked = Some(std::path::Path::new("dir/b.md"));
+        let m = save_failed_message("a.md", picked, &denied, "Ctrl+Shift+S");
+        assert_eq!(
+            m,
+            "Couldn't save b.md: it can't be changed. Pick another name."
+        );
+        let lossy = std::io::Error::new(std::io::ErrorKind::PermissionDenied, "pick another name");
+        let m = save_failed_message("a.md", picked, &lossy, "Ctrl+Shift+S");
+        assert_eq!(m, "Couldn't save b.md: pick another name");
+        let m = save_failed_message("a.md", None, &denied, "Ctrl+Shift+S");
+        assert_eq!(
+            m,
+            "Couldn't save a.md: it can't be changed. Use Save as (Ctrl+Shift+S) to keep your changes."
+        );
+        let m = save_failed_message("a.md", None, &denied, "");
+        assert_eq!(
+            m,
+            "Couldn't save a.md: it can't be changed. Use Save as to keep your changes."
+        );
     }
 
     /// Drive AE-11: a save refused by the system says what to do instead,

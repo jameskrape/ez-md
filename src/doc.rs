@@ -467,8 +467,8 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// so an outside write right after it is never adopted as ours (review 04 S7).
 fn write_atomic_stamped(path: &Path, bytes: &[u8]) -> io::Result<Option<Stamp>> {
     // Windows refuses the rename over a read-only file; elsewhere it succeeds
-    // in a writable folder, so refuse here too and every system agrees.
-    if std::fs::metadata(path).is_ok_and(|m| m.permissions().readonly()) {
+    // in a writable folder, so refuse a file we may not write on every system.
+    if std::fs::metadata(path).is_ok_and(|m| m.permissions().readonly()) || not_writable(path) {
         return Err(io::Error::from(io::ErrorKind::PermissionDenied));
     }
     let dir = match path.parent() {
@@ -506,6 +506,17 @@ fn write_atomic_stamped(path: &Path, bytes: &[u8]) -> io::Result<Option<Stamp>> 
         let _ = std::fs::remove_file(&tmp);
     }
     result
+}
+
+/// True when `path` exists and this user may not open it for writing (on
+/// unix a write bit for someone else, or another owner, is not enough).
+fn not_writable(path: &Path) -> bool {
+    cfg!(unix)
+        && path.is_file()
+        && std::fs::OpenOptions::new()
+            .write(true)
+            .open(path)
+            .is_err_and(|e| e.kind() == io::ErrorKind::PermissionDenied)
 }
 
 /// Runs `f` up to `tries` times, `wait` apart, while it fails with Access
@@ -1046,6 +1057,23 @@ mod tests {
         #[allow(clippy::permissions_set_readonly_false)]
         perm.set_readonly(false);
         std::fs::set_permissions(&p, perm).unwrap();
+    }
+
+    /// A file whose only write bit is for its group is refused too, not
+    /// replaced by the rename (root may write anything, so it skips).
+    #[cfg(unix)]
+    #[test]
+    fn a_file_only_others_may_write_is_refused() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("g.md");
+        touch(&p, "original\n");
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o464)).unwrap();
+        if std::fs::OpenOptions::new().write(true).open(&p).is_ok() {
+            return;
+        }
+        assert!(write_atomic(&p, b"new").is_err());
+        assert_eq!(std::fs::read(&p).unwrap(), b"original\n");
     }
 
     #[test]
