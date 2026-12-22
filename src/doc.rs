@@ -478,14 +478,9 @@ fn write_atomic_stamped(path: &Path, bytes: &[u8]) -> io::Result<Option<Stamp>> 
     if path.file_name().is_none() {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, "no file name"));
     }
-    // Short and unique, so a name near the 255 limit still saves (review 02 N5).
-    let tmp = dir.join(format!(
-        ".ez-md-{}-{}.tmp",
-        std::process::id(),
-        NEXT_TMP.fetch_add(1, Ordering::Relaxed)
-    ));
+    let (tmp, f) = temp_in(dir, || NEXT_TMP.fetch_add(1, Ordering::Relaxed))?;
     let result = (|| {
-        let mut f = std::fs::File::create(&tmp)?;
+        let mut f = f;
         // The new file keeps the old one's mode, a private 0600 included
         // (review 04 S14).
         #[cfg(unix)]
@@ -506,6 +501,25 @@ fn write_atomic_stamped(path: &Path, bytes: &[u8]) -> io::Result<Option<Stamp>> 
         let _ = std::fs::remove_file(&tmp);
     }
     result
+}
+
+/// A new temp file in `dir`. Short and unique, so a name near the 255 limit
+/// still saves (review 02 N5).
+fn temp_in(dir: &Path, mut next: impl FnMut() -> u64) -> io::Result<(PathBuf, std::fs::File)> {
+    let mut taken = 0;
+    loop {
+        let tmp = dir.join(format!(".ez-md-{}-{}.tmp", std::process::id(), next()));
+        // create_new never follows or reuses whatever is already at the name.
+        match std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)
+        {
+            Ok(f) => return Ok((tmp, f)),
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists && taken < 100 => taken += 1,
+            Err(e) => return Err(e),
+        }
+    }
 }
 
 /// True when `path` exists and this user may not open it for writing (on
@@ -587,6 +601,21 @@ impl AutoSave {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The temp name is predictable, so a file or link already there is never
+    /// written through: a planted symlink would redirect the save.
+    #[test]
+    fn a_temp_name_already_taken_is_skipped() {
+        let dir = tempfile::tempdir().unwrap();
+        let taken = dir
+            .path()
+            .join(format!(".ez-md-{}-7.tmp", std::process::id()));
+        std::fs::write(&taken, "planted").unwrap();
+        let mut seq = [7, 8].into_iter();
+        let (tmp, _f) = temp_in(dir.path(), || seq.next().unwrap()).unwrap();
+        assert_eq!(std::fs::read_to_string(&taken).unwrap(), "planted");
+        assert_ne!(tmp, taken);
+    }
 
     #[test]
     fn mode_cycles_through_all_three() {

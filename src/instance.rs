@@ -24,9 +24,10 @@ pub fn background() -> bool {
         || (cfg!(debug_assertions) && std::env::var_os("EZ_MD_CAPTURE").is_some())
 }
 
-/// `instance.port` in the config dir: "<port> <token>".
+/// `instance/instance.port` in the config dir: "<port> <token>". The token
+/// lets a process open files in the window, so its folder is the owner's only.
 pub fn port_file(dir: &Path) -> PathBuf {
-    dir.join("instance.port")
+    dir.join("instance").join("instance.port")
 }
 
 fn read_port_file(dir: &Path) -> Option<(u16, String)> {
@@ -150,6 +151,7 @@ pub fn listen(dir: &Path) -> std::io::Result<Server> {
     let token = new_token();
     let port = listener.local_addr()?.port();
     std::fs::create_dir_all(dir)?;
+    crate::recovery::private_dir(&dir.join("instance"))?;
     let lock = crate::recovery::take_lock(&lock_file(dir));
     crate::doc::write_atomic(&port_file(dir), format!("{port} {token}").as_bytes())?;
     Ok(Server {
@@ -252,6 +254,32 @@ pub fn release(dir: &Path, token: &str) {
 mod tests {
     use super::*;
 
+    /// Writes a port file by hand, as a crashed or foreign run would leave it.
+    fn put_port(dir: &Path, text: impl AsRef<[u8]>) {
+        std::fs::create_dir_all(port_file(dir).parent().unwrap()).unwrap();
+        std::fs::write(port_file(dir), text).unwrap();
+    }
+
+    /// The port file holds the token that lets a process open files in the
+    /// window, so it sits in a folder only its owner can read.
+    #[test]
+    fn the_token_sits_in_a_private_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let _server = listen(dir.path()).unwrap();
+        let held = port_file(dir.path());
+        assert!(held.is_file());
+        assert_eq!(held.parent(), Some(dir.path().join("instance").as_path()));
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(held.parent().unwrap())
+                .unwrap()
+                .permissions()
+                .mode();
+            assert_eq!(mode & 0o077, 0, "{mode:o}");
+        }
+    }
+
     /// Review 04 N1: with no window running, a stale port file costs no
     /// connect attempt, so a start is not held up.
     #[test]
@@ -261,7 +289,7 @@ mod tests {
             let l = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
             l.local_addr().unwrap().port()
         };
-        std::fs::write(port_file(dir.path()), format!("{port} token")).unwrap();
+        put_port(dir.path(), format!("{port} token"));
         let t = std::time::Instant::now();
         assert!(!hand_off(dir.path(), &[]));
         // Half a connect timeout: an attempt would cost the whole of it,
@@ -284,7 +312,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let l = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
         let port = l.local_addr().unwrap().port();
-        std::fs::write(port_file(dir.path()), format!("{port} secret")).unwrap();
+        put_port(dir.path(), format!("{port} secret"));
         // As if a window held the lock, so the port is tried.
         let _held = crate::recovery::take_lock(&lock_file(dir.path())).unwrap();
         std::thread::spawn(move || {
@@ -408,11 +436,11 @@ mod tests {
             .local_addr()
             .unwrap()
             .port();
-        std::fs::write(port_file(tmp.path()), format!("{port} deadbeef")).unwrap();
+        put_port(tmp.path(), format!("{port} deadbeef"));
         let t = std::time::Instant::now();
         assert!(!hand_off(tmp.path(), &[abs(tmp.path(), "a.md")]));
         assert!(t.elapsed() < Duration::from_secs(3));
-        std::fs::write(port_file(tmp.path()), "garbage").unwrap();
+        put_port(tmp.path(), "garbage");
         assert!(!hand_off(tmp.path(), &[]));
     }
 

@@ -636,7 +636,8 @@ mod tests {
             r##"{"name":"Harbor","base":"Dark","accent":"#5FB3B3"}"##,
         )
         .unwrap();
-        std::fs::write(d.join("instance.port"), "51234 token").unwrap();
+        std::fs::create_dir_all(d.join("instance")).unwrap();
+        std::fs::write(d.join("instance").join("instance.port"), "51234 token").unwrap();
         std::fs::write(d.join("recovery").join("1.md"), "unsaved work").unwrap();
         let doc = tmp.path().join("notes.md");
         std::fs::write(&doc, "# Notes\n").unwrap();

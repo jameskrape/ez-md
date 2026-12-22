@@ -621,13 +621,20 @@ pub fn pending_tint(pal: &crate::theme::Palette) -> egui::Color32 {
 /// The file a local link names beside `doc`, when it is there (drive test
 /// R14).
 pub(crate) fn local_target(doc: &Document, url: &str) -> Option<std::path::PathBuf> {
-    if url.contains(':') || url.starts_with('#') {
+    let p = beside(doc.path.as_deref()?.parent()?, url)?;
+    p.is_file().then_some(p)
+}
+
+/// The path a link names in `dir`, without touching the disk. A leading
+/// separator is refused: `//host/share` would join into a network path, and
+/// probing it sends the user's credentials to that host (as images, S15).
+fn beside(dir: &std::path::Path, url: &str) -> Option<std::path::PathBuf> {
+    if url.contains(':') || url.starts_with(['#', '/', '\\']) {
         return None;
     }
     // shortcut: only %20 is decoded; other escapes need a real decoder.
     let name = url.split('#').next()?.replace("%20", " ");
-    let p = doc.path.as_deref()?.parent()?.join(name);
-    p.is_file().then_some(p)
+    Some(dir.join(name))
 }
 
 fn open_request_id() -> Id {
@@ -1190,6 +1197,22 @@ fn tip_for(name: &str, chord: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A link that starts with a separator never names a file beside the
+    /// document: on Windows `//host/share` joins into a network path.
+    #[test]
+    fn a_link_to_a_network_share_is_not_a_local_file() {
+        let dir = std::path::Path::new("docs");
+        assert_eq!(beside(dir, "notes.md#top"), Some(dir.join("notes.md")));
+        for url in [
+            "//evil.example/s/x.md",
+            r"\\evil.example\s\x.md",
+            "/x.md",
+            r"\x.md",
+        ] {
+            assert_eq!(beside(dir, url), None, "{url}");
+        }
+    }
     use crate::config::shortcuts::Shortcuts;
     use crate::markdown::format::Block;
 

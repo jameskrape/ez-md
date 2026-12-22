@@ -41,7 +41,7 @@ Rules that hold for the whole session:
   before it saves, so your edit wins.
 - **Never edit** `session` or `window` (the app keeps them), `AGENT_GUIDE.md`
   or `settings.schema.json` (the app rewrites both on start), or the
-  `recovery` folder, `instance.port` and `instance.lock` (crash recovery and
+  `recovery` and `instance` folders and `instance.lock` (crash recovery and
   single instance; on Windows they live in `%LOCALAPPDATA%\ez-md`, not with
   the settings, so a roaming profile never carries unsaved work).
 - **Ask before deleting** anything the person made, such as a theme file.

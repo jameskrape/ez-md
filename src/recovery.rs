@@ -59,7 +59,7 @@ fn hash(text: &str) -> u64 {
 
 /// Creates the recovery folder, readable by its owner only on Unix: it holds
 /// copies of unsaved work (review 04 S14).
-fn private_dir(dir: &std::path::Path) -> std::io::Result<()> {
+pub(crate) fn private_dir(dir: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     #[cfg(unix)]
     {
