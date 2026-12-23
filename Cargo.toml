@@ -1,6 +1,6 @@
 [package]
 name = "ez-md"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
 description = "A small, fast native Markdown viewer and editor: no title bar, tabs in a thin bar, and settings you change by asking your coding agent."

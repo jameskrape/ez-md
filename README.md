@@ -75,8 +75,8 @@ is in [docs/keyboard.md](docs/keyboard.md).
 
 | Your PC | Download |
 |---|---|
-| Most Windows PCs (Intel or AMD processor) | `ez-md-0.1.0-windows-x64.zip` |
-| ARM PCs (Snapdragon, Surface Pro X, Copilot+ ARM laptops) | `ez-md-0.1.0-windows-arm64.zip` (not tried on ARM hardware yet) |
+| Most Windows PCs (Intel or AMD processor) | `ez-md-0.2.0-windows-x64.zip` |
+| ARM PCs (Snapdragon, Surface Pro X, Copilot+ ARM laptops) | `ez-md-0.2.0-windows-arm64.zip` (not tried on ARM hardware yet) |
 
 Not sure? Open **Settings > System > About** and read **System type**: "x64-based processor" means x64, "ARM-based processor" means arm64.
 
