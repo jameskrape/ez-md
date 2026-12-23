@@ -1042,7 +1042,7 @@ pub fn page_help(path: &str, help: &'static str) -> &'static str {
             "A language tag such as en-GB. Left empty, spell check follows the Windows language."
         }
         "spell_check" if !cfg!(windows) => {
-            "Unavailable on this system: spell check uses the Windows dictionary."
+            "On does nothing on this system: spell check uses the Windows dictionary."
         }
         "dark" => "On: a dark theme, with dark controls.",
         "quote_italic" => "On: block quotes in italic.",
