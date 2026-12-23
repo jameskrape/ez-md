@@ -754,6 +754,7 @@ impl EzApp {
                 if let Some(d) = self.tabs.active_mut() {
                     d.mode = d.mode.next();
                 }
+                self.focus_editor(ctx);
             }
             Action::SetMode(m) => {
                 if let Some(d) = self.tabs.active_mut() {
@@ -3206,6 +3207,27 @@ mod tests {
         frames(&ctx, &mut app, vec![]);
         frames(&ctx, &mut app, vec![egui::Event::Text("b".into())]);
         assert_eq!(app.tabs.docs[0].text, "one\nab", "Live picked by keyboard");
+    }
+
+    /// Ctrl+Shift+E leaves typing in the document in the view it lands on,
+    /// as a mode picked from the menu does.
+    #[test]
+    fn cycling_the_mode_gives_the_document_the_keyboard() {
+        let ctx = egui::Context::default();
+        let mut app = focused_app(&ctx, Mode::Source, "one\n", 4);
+        let row = egui::Id::unique("a focused control");
+        ctx.memory_mut(|m| m.request_focus(row));
+        app.run(&ctx, Action::CycleMode);
+        frames(&ctx, &mut app, vec![]);
+        frames(&ctx, &mut app, vec![egui::Event::Text("a".into())]);
+        assert_eq!(app.tabs.docs[0].mode, Mode::Live);
+        assert!(app.tabs.docs[0].text.contains('a'), "Live lost the key");
+        ctx.memory_mut(|m| m.request_focus(row));
+        app.run(&ctx, Action::CycleMode);
+        frames(&ctx, &mut app, vec![]);
+        frames(&ctx, &mut app, vec![egui::Event::Text("b".into())]);
+        assert_eq!(app.tabs.docs[0].mode, Mode::Read);
+        assert!(app.tabs.docs[0].text.contains('b'), "Read lost the key");
     }
 
     /// Round-9 review H1: Escape on the close question cancels it and gives
