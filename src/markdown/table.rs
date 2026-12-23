@@ -18,6 +18,12 @@ pub struct Table {
     pub rows: Vec<Vec<String>>,
 }
 
+#[cfg(test)]
+thread_local! {
+    /// `write_over` calls on this thread, so a test can prove an idle frame writes nothing.
+    pub static WRITES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 /// One source line's cells, split on pipes that are not escaped.
 fn cells(line: &str) -> Vec<String> {
     let t = line.trim();
@@ -199,6 +205,8 @@ impl Table {
     /// its unchanged rows as typed and writes changed ones plainly. The
     /// delimiter row keeps its style (`|---|` or `| --- |`).
     pub fn write_over(&self, src: &str) -> String {
+        #[cfg(test)]
+        WRITES.with(|n| n.set(n.get() + 1));
         let lines: Vec<&str> = src.lines().filter(|l| !l.trim().is_empty()).collect();
         let Some(old) = parse(src) else {
             return self.write();

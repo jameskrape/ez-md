@@ -2354,7 +2354,7 @@ fn table_cells(
         // Typed text goes into the document now, so it is saved, counted as
         // unsaved and kept by recovery; the table relays out with it, so
         // the column widens as it is typed, so the editor never spills over the rows below.
-        if model.rows[c.row][c.col] != buf {
+        if model.rows[c.row][c.col] != table::cell_text(&buf) {
             let mut m = model.clone();
             m.set(c.row, c.col, &buf);
             let written = m.write_over(&doc.text[t.src.start..end]);

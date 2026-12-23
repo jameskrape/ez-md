@@ -5566,6 +5566,37 @@ fn an_open_cell_or_card_out_of_view_never_reparses() {
     }
 }
 
+/// A cell holding a trailing space or a bare pipe settles once typed: the
+/// idle frames after it never rewrite the table.
+#[test]
+fn an_idle_cell_with_a_space_or_pipe_writes_nothing() {
+    use crate::markdown::table::WRITES;
+    let text = "Para.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nEnd.\n";
+    for typed in ["x ", "x|y"] {
+        let mut w = Win::new();
+        w.step = 0.05;
+        let mut d = Document::new_untitled(Mode::Read);
+        d.text = text.into();
+        w.caret(&mut d, 0);
+        let id = super::editor_id(&d);
+        super::read::edit::open_cell(&w.ctx, id, text.find("| a").unwrap(), 1, 0);
+        for _ in 0..3 {
+            w.run(&mut d, vec![]);
+        }
+        w.run(&mut d, vec![egui::Event::Text(typed.into())]);
+        w.run(&mut d, vec![]);
+        let written = d.text.clone();
+        let before = WRITES.with(|n| n.get());
+        for _ in 0..3 {
+            w.run(&mut d, vec![]);
+        }
+        let idle = WRITES.with(|n| n.get()) - before;
+        assert_eq!(idle, 0, "{typed:?}: idle frames wrote");
+        assert_eq!(d.text, written);
+        assert_ne!(d.text, text, "{typed:?} was not typed");
+    }
+}
+
 /// R-K1g (8): with the bubble up and nothing changing, a frame never
 /// rescans the document for the bubble's ticks (the 256 KB bench).
 #[test]
