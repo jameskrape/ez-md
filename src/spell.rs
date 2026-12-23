@@ -320,7 +320,10 @@ pub fn spawn(
                         }
                     },
                     Job::Suggest(w) => match c.suggest(&w) {
-                        Ok(s) => Reply::Suggested(w, s),
+                        Ok(mut s) => {
+                            s.truncate(SUGGESTIONS);
+                            Reply::Suggested(w, s)
+                        }
                         Err(_) => Reply::Suggested(w, Vec::new()),
                     },
                     Job::Add(w) => match c.add(&w) {
@@ -875,6 +878,29 @@ mod tests {
             bad.replies.recv_timeout(wait),
             Ok(Reply::Unavailable("no dictionary".into()))
         );
+    }
+
+    #[test]
+    fn the_worker_caps_suggestions_for_every_platform() {
+        struct Many;
+        impl Checker for Many {
+            fn check(&mut self, _: &str) -> Result<Vec<Range<usize>>, String> {
+                Ok(Vec::new())
+            }
+            fn suggest(&mut self, _: &str) -> Result<Vec<String>, String> {
+                Ok((0..8).map(|i| i.to_string()).collect())
+            }
+            fn add(&mut self, _: &str) -> Result<(), String> {
+                Ok(())
+            }
+        }
+        let w = spawn(|| Ok(Box::new(Many) as Box<dyn Checker>), || {}).unwrap();
+        w.jobs.send(Job::Suggest("x".into())).unwrap();
+        let wait = std::time::Duration::from_secs(5);
+        match w.replies.recv_timeout(wait) {
+            Ok(Reply::Suggested(_, s)) => assert_eq!(s.len(), SUGGESTIONS),
+            other => panic!("{other:?}"),
+        }
     }
 
     #[test]
