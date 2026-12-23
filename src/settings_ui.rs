@@ -1060,14 +1060,14 @@ impl TypeSelect {
 fn font_combo(
     ui: &mut Ui,
     c: &Ctx,
-    salt: &str,
+    id: &str,
     choice: &mut Option<String>,
     found: &[Found],
     scanning: bool,
 ) {
     let current = choice.clone().unwrap_or_else(|| "Automatic".to_owned());
     combo_style(ui, c);
-    let resp = ComboBox::from_id_salt(salt)
+    let resp = ComboBox::from_id_salt(id)
         .icon(chevron(c))
         .selected_text(RichText::new(current).size(TEXT))
         .width(150.0)
