@@ -8,6 +8,8 @@ SRC="$(cd "$(dirname "$0")/.." && pwd)/scripts/check.sh"
 T="$(mktemp -d)" || exit 1
 trap 'rm -rf "$T"' EXIT
 fails=0
+# The pre-push hook exports the ranges it pushes; the planted repo must not inherit them.
+unset PUSH_REVS
 ok() { echo "ok   $1"; }
 bad() { echo "FAIL $1"; fails=$((fails + 1)); }
 has() { case "$OUT" in *"$2"*) ok "$1" ;; *) bad "$1 (missing: $2)" ;; esac; }
