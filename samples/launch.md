@@ -1,6 +1,6 @@
 # Launch checklist
 
-Version 2.4 goes out this week. The notes below are the whole plan for launch day.
+Version 2.4 goes out this week. The notes below are the whole plan for launch day, start to finish.
 
 | Task | Owner | Due |
 |---|---|---|
@@ -8,13 +8,15 @@ Version 2.4 goes out this week. The notes below are the whole plan for launch da
 | Smoke test |  |  |
 | Publish | Raj | Fri |
 
-- [x] Freeze the branch
-- [ ] Tag the build
-- [ ] Post the announcement
+Nothing ships until the smoke test passes.
 
 ```sh
 git tag v2.4.0 && git push --tags
 ```
+
+- [x] Freeze the branch
+- [ ] Tag the build
+- [ ] Post the announcement
 
 ## Rollback
 
