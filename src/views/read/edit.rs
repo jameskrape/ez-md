@@ -777,13 +777,22 @@ fn reserve(ui: &mut egui::Ui, doc: &mut Document, env: &Env, page: &Page) -> Has
     let dir = doc.path.as_deref().and_then(Path::parent);
     let mut copied = None;
     let mut r = renderer(env, doc.id, dir, &mut doc.read.images, &mut copied);
+    // Everything that sizes a drawn block, so a profile or font change at the
+    // same width measures again.
+    let look = egui::util::hash((
+        format!(
+            "{:?}{}{:?}",
+            env.pal, env.settings.base_size, env.settings.typography
+        ),
+        crate::fonts::installed(ui.ctx()),
+    ));
     for (range, d) in &page.drawn {
         if *d == Drawn::Rule {
             continue;
         }
         let src = &doc.text[range.clone()];
         let h = egui::util::hash(src);
-        let key = egui::util::hash((h, width.to_bits()));
+        let key = egui::util::hash((h, width.to_bits(), look));
         let got = match doc.read.drawn.get(&key) {
             Some(v) => *v,
             None => {

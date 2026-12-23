@@ -7112,3 +7112,36 @@ fn a_blank_line_between_items_does_not_split_the_list_in_read() {
     // A real break between two lists keeps its gap.
     assert!(y(tight, "ff") - y(tight, "ee") > y(tight, "ee") - y(tight, "dd"));
 }
+
+/// A table's height in editable Read follows a settings change at the same
+/// width: switching from a large size to a small one leaves no gap under it.
+#[test]
+fn a_size_change_at_the_same_width_remeasures_a_table() {
+    let text = "| Task | Owner |\n|---|---|\n| Changelog | Ana |\n| Publish | Raj |\n\nafter\n";
+    let y = |w: &Win, doc: &Document| {
+        let g = super::read::edit::last_galley(&w.ctx, doc.id).unwrap();
+        let c = text[..text.find("after").unwrap()].chars().count();
+        g.pos_from_cursor(egui::text::CCursor::new(c)).top()
+    };
+    let at = |size: f32, w: &mut Win, doc: &mut Document| {
+        w.settings.base_size = size;
+        // The column is the window's width at either size.
+        w.settings.line_width = 400;
+        for _ in 0..3 {
+            w.run(doc, vec![]);
+        }
+    };
+    let (mut fresh, mut doc) = (Win::new(), Document::new_untitled(Mode::Read));
+    doc.text = text.into();
+    at(16.0, &mut fresh, &mut doc);
+    let want = y(&fresh, &doc);
+    let (mut w, mut doc) = (Win::new(), Document::new_untitled(Mode::Read));
+    doc.text = text.into();
+    at(30.0, &mut w, &mut doc);
+    at(16.0, &mut w, &mut doc);
+    assert_eq!(
+        y(&w, &doc),
+        want,
+        "the table kept its height from the larger size"
+    );
+}
