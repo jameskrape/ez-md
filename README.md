@@ -1,119 +1,88 @@
-# ez-md
+<p align="center">
+  <img src="assets/logo/ez-md-64.png" width="64" height="64" alt="">
+</p>
+<h1 align="center">ez-md</h1>
+
+<h3 align="center">A code editor should be a code editor.<br>A Markdown editor should be a Markdown editor.</h3>
 
 <p align="center">
-  <img src="docs/images/readme-title-ez-md.png" alt="The ez-md title card: the logo and name beside a small native editor window in the Dracula theme, with a heading set large and the Markdown markers dimmed beside it.">
+  A small native Markdown editor for Windows, written in Rust.<br>
+  Three views of one file, Source, Live and Read, and you can edit in all three.
 </p>
 
 <p align="center">
-  <a href="https://github.com/jameskrape/ez-md/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jameskrape/ez-md/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/jameskrape/ez-md?style=for-the-badge" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Rust-1.95%2B-b7410e?style=for-the-badge&logo=rust&logoColor=white" alt="Rust 1.95 or newer">
-  <img src="https://img.shields.io/badge/Platform-Windows-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="Platform: Windows">
+  <a href="#download"><b>Download for Windows</b></a>&nbsp;&nbsp;&nbsp;
+  <a href="#three-views-edit-in-any-of-them">Three views</a>&nbsp;&nbsp;&nbsp;
+  <a href="#make-it-yours">Make it yours</a>&nbsp;&nbsp;&nbsp;
+  <a href="docs/README.md">Docs</a>
 </p>
 
 <p align="center">
-  A Markdown editor that opens in a blink and gets out of the way,<br>
-  and a setup you change by telling your coding agent how you like to work.
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-themes-dark.webp">
+    <img src="docs/images/hero-themes.webp" width="800" height="592" alt="The same Markdown page in ez-md's Read view, cycling through eight themes: the five built-in themes Light, Sepia, Dark, Dracula and High contrast, and the sample theme files Forest, Night owl and Paper.">
+  </picture>
 </p>
 
-## Why it exists
+## Why not just use VS Code?
 
-Most Markdown tools are a text box with a preview pane bolted on, or a whole
-writing suite with a sidebar, a menu bar and a toolbar. ez-md is one small
-native program with none of that. There is no title bar and no menu: just
-the document, a thin bar that holds your tabs, and a folded corner that does
-everything else.
+VS Code is a great code editor. In a code editor, Markdown is text, and the
+page sits in a second pane. ez-md gives you the page, and you write on it.
 
-Small does not mean fixed. Every color, size, spacing and shortcut is a
-setting, and you do not have to learn any of them. Copy the "Ask your agent"
-prompt from the settings popup, paste it into Claude Code, Codex or any
-coding agent, and talk about how you read and write. The agent edits the
-settings and the window changes while you watch.
+| | VS Code | ez-md |
+|---|---|---|
+| Writing and reading | Text pane, preview in a second pane | One page in three views, all editable |
+| Around the document | Activity bar, side bar, panels, minimap | The page, a thin bar with tabs, one corner |
+| Built on | Electron, plus extensions | Native Rust, one exe, no browser engine |
+
+## Three views. Edit in any of them.
+
+<p align="center">
+  <img src="docs/images/edit-anywhere.webp" width="800" height="592" alt="One file edited in all three views: words typed in Source, a task ticked in Live, then a sentence typed straight into the finished page in Read.">
+</p>
+
+- **Read** is the finished page, and you write on it like a word processor:
+  no markers, even at the caret; tables edited cell by cell, with Tab to the
+  next cell; click a task box to tick it. New tabs open in Read.
+- **Live** is the Markdown with its markers, styled as you type.
+- **Source** is the plain text, markers dimmed.
+
+Ctrl+Shift+E cycles the views. Ctrl+F finds in all three. The full keyboard
+is in [docs/keyboard.md](docs/keyboard.md).
+
+## Download
+
+**Windows 11.** Get the zip for your PC from the [latest release](https://github.com/jameskrape/ez-md/releases/latest), unzip it and run `ez-md.exe`. No installer, nothing to compile.
+
+| Your PC | Download |
+|---|---|
+| Most Windows PCs (Intel or AMD processor) | `ez-md-0.1.0-windows-x64.zip` |
+| ARM PCs (Snapdragon, Surface Pro X, Copilot+ ARM laptops) | `ez-md-0.1.0-windows-arm64.zip` (not tried on ARM hardware yet) |
+
+Not sure? Open **Settings > System > About** and read **System type**: "x64-based processor" means x64, "ARM-based processor" means arm64.
+
+The app is not code-signed yet, so the first launch may show "Windows protected your PC". Choose **More info**, then **Run anyway**. Each zip has a `.sha256` file beside it; in PowerShell, `Get-FileHash <zip>` should print the same hash (in capitals).
 
 ## Make it yours
 
-The first time ez-md starts, it offers two ways to set it up:
-
-- **Talk to your AI to set up** copies a prompt for your coding agent (Claude
-  Code, Codex or any other), the same prompt as the popup's "Ask your agent". The agent asks what you like and writes your
-  settings, and the window changes as it does. The rest of this section is
-  that path.
-- **Set up in the app** opens one page of live examples: your own document
-  drawn in each theme, text size, reading font, view mode and bar position.
-  Click the one you like and it applies at once.
-
-You can skip it. **Run setup again**, at the bottom of the settings popup,
-brings it back any time.
-
 <p align="center">
-  <img src="docs/images/settings.png" width="324" alt="The settings popup in the Dark theme, unfolded from the corner: file actions, a profile picker set to Writing, theme swatches, fonts, sizes, and at the bottom 'Want the advanced configuration? Ask your agent' with a Copy prompt button">
-  <img src="docs/images/all-settings.png" width="324" alt="The All settings page: theme, fonts, text size, zoom, heading sizes for H1 to H6, line heights and spacing, each one editable">
+  <img src="docs/images/agent-theme.webp" width="800" height="400" alt="On the left, the Copy prompt pasted into a coding agent, an answer asking for Forest with amber headings and a lighter page, and the agent's edits to the settings and theme files; on the right, the ez-md window switches to Forest, then its headings turn amber and its page lightens as each edit lands.">
+  <br><sub>Illustrated.</sub>
 </p>
 
-At the bottom of the settings popup sits **Want the advanced configuration?
-Ask your agent**, with a **Copy prompt** button. It copies one line:
+Open settings (the three dots by the corner) and press **Copy prompt**.<br>
+Paste it into your coding agent.<br>
+Watch the window change as it writes your theme and settings.
 
 ```text
 Read %APPDATA%\ez-md\AGENT_GUIDE.md and follow it to interview me and configure ez-md for me.
 ```
 
-with the full path on your machine. ez-md writes that guide into its config
-folder and refreshes it when it starts, so it always matches the version you
-run. It tells the agent how to interview you, the format of every file,
-recipes for profiles and themes, and one firm rule: touch nothing outside the
-ez-md config folder, and back up `settings.json` before the first edit.
-
-A session goes something like this:
-
-> **Agent:** What do you mostly open in ez-md: your own notes, READMEs from
-> projects, or plans and specs from agents? And do you mostly read them or
-> edit them?
->
-> **You:** Plans from agents, mostly. I read far more than I edit.
->
-> **Agent:** How far are you from the screen, and how does the text size
-> feel? The default is 18 points; at 70 cm or more, 20 reads better. And
-> light, dark or Dracula?
->
-> **You:** About 75 cm, so bigger. And dark, I do this in the evening.
->
-> **Agent:** Here is the plan: Dark theme, and a "Reviewing" profile that
-> opens files in Read at 20 points with a 66 character column. Backing up
-> your settings first. Go ahead?
-
-The result is a few lines of JSON, and the open window picks them up on its
-own, with no restart:
-
-```json
-{
-  "theme": "Dark",
-  "profile": "Reviewing",
-  "profiles": {
-    "Reviewing": { "default_mode": "Read", "base_size": 20, "line_width": 66 }
-  }
-}
-```
-
-What there is to change:
-
-- **122 settings and 23 palette roles,** from the heading scale and line
-  heights to the bar's height, the corner's colors, tab behavior and every
-  shortcut. All of them are on the **All settings** page with plain labels,
-  and all of them live in one `settings.json` with a JSON Schema beside it.
-- **Profiles** for different kinds of work, such as Writing, Code notes and
-  Presenting. Each one changes only what it names, and you switch between
-  them from the popup.
-- **Theme files.** Drop a JSON file in the `themes` folder, name a base
-  theme and the colors you want different, and it appears in the theme
-  picker. Corner radii are settings and the panel shadow is a theme role,
-  so a theme can go flat, and two settings make it square.
-- **Live reload.** Edit the files yourself or let your agent do it; the
-  window follows. A value the app cannot use falls back to its default on
-  its own, without throwing away the rest of the file, and is listed at the
-  top of All settings.
+122 settings and 23 palette roles, all in one `settings.json` with a JSON
+Schema beside it, and the window follows your edits without a restart.
 
 <p align="center">
-  <img src="docs/images/custom-themes.png" alt="The same document in three themes made as theme files: Fieldnotes, a pale green paper theme; Harbor, deep blue with teal links; and Sundown, warm brown with amber headings">
+  <img src="docs/images/custom-themes.webp" width="800" height="757" alt="The same document in three themes made as theme files: Fieldnotes, a pale green paper theme; Harbor, deep blue with teal links; and Sundown, warm brown with amber headings">
 </p>
 
 Three themes, each one small JSON file on top of a built-in. Sundown is all
@@ -128,164 +97,36 @@ of this:
 }
 ```
 
-Not sure what you want? Say so. The agent writes two or three themes and
-runs `ez-md --compare a.json b.json c.json`, and the window splits into one
-column per theme on your own document, scrolling together. Click a column,
-click it again to keep it (or press 1, 2 or 3), and it is copied into your
-themes and set. Esc keeps what you had.
+Not sure what you want? Your agent can run `ez-md --compare a.json b.json c.json`
+to show themes side by side on your own document
+([details](docs/themes.md#compare)).
 
-<p align="center">
-  <img src="docs/images/compare.png" alt="A theme comparison: one document in three columns, in the Paper, Night owl and Forest sample themes, the first column marked as focused, its header saying how to keep it">
-</p>
+## Small and native
 
-The same works for how the page is set. Ask for a roomier page or a
-different font, and the agent compares two or three profiles: font, size,
-line width and spacing, each drawn at its real size. If they cannot fit side
-by side at that size, the window shows one at a time and 1, 2, 3 switch.
-Keeping one saves it to your active profile, and your agent can put back
-what you had. Agents that read images can ask for a picture first:
-`ez-md --render page.png roomy.json notes.md` draws the page off screen and
-writes the contrast figures beside it.
+One `ez-md.exe` with the C runtime built in: about 9 MB, about 4 MB zipped
+(x64). No installer.
 
-<p align="center">
-  <img src="docs/images/compare-profiles.png" alt="A profile comparison: one document in two columns, each at its own font, size and line width, the header naming what differs">
-</p>
-
-## Three ways to see one file
-
-<p align="center">
-  <img src="docs/images/modes.png" alt="The same plan document side by side in Source, Live and Read, in the Dark theme">
-</p>
-
-- **Source** is the file as plain text in a monospace face, with the
-  Markdown markers dimmed.
-- **Live** is where you write. A `#` heading is set at heading size and
-  weight as you type it, bold is bold, code sits on its own surface, and the
-  markers stay in the text, dimmed, so what you see is exactly what is saved.
-- **Read** is the finished page: task boxes, tables, quotes, code with its
-  own Copy button, and local images. It is also where new tabs open, and you
-  edit it like a word processor: the Markdown markers stay hidden, Ctrl+B
-  and the other chords, the Format word in the bar or the bubble over a
-  selection format the text, and the file changes as you type. Click a task
-  box to tick it.
-
-Each tab keeps its own mode, and switching keeps your place in the document.
-Ctrl+Shift+E cycles through the three.
-
-## The corner
-
-Bottom right of the window, the bar ends in a tab with the current mode's
-name, its corner folded back like the dog-eared corner of a page. With the
-three dots beside it, it stands in for the menu bar.
-
-- The **mode tab** shows the current view mode. Click it to pick Source,
-  Live or Read from a short menu; Ctrl+Shift+E cycles through them. The
-  settings popup's Mode button row makes a click cycle instead, or turns
-  the tab into three icons, one per mode.
-- The **three dots** unfold the settings popup from the corner. It holds
-  what a menu bar would (New, Open, Save, Save as, Find, Quit) and the
-  settings people change most, with the rest one click away.
-
-The bar beside it is the window's handle. Drag it to move the window,
-double-click it to maximize, and drag the edges to resize. Tabs live in the
-bar, and the whole bar can sit at the top instead.
-
-<p align="center">
-  <img src="docs/images/bar-top.png" alt="The bar at the top of the window in the Light theme, with three tabs, Undo, Redo, Copy document, the window buttons, the settings dots and the mode tab at the top right">
-</p>
+While you type in a 106 KB file, a frame takes a median 6 ms of CPU work in
+Live and 7 ms in Read (Ryzen 9 7900X, measured without a window by
+[the benchmark](scripts/bench-live.sh)).
 
 ## Themes
 
-<p align="center">
-  <img src="docs/images/themes.png" alt="One document in Read mode, cut on the diagonal into the five built-in themes: Light, Sepia, Dark, Dracula and High contrast">
-</p>
+Five built-in themes, Light, Sepia, Dark, Dracula and High contrast, each
+checked in the test suite for contrast, including under simulated colour
+blindness. Theme files, the checks and the one Dracula exception are in
+[docs/themes.md](docs/themes.md).
 
-Five themes are built in: Light, Dark, Sepia, Dracula and High contrast.
-System picks Light or Dark to match your computer, switching when it does.
-Sepia is a warm page that some readers find easier; its links are blue, so
-they stay distinct for red-green colour blindness. High contrast is white on
-black with every piece of text at 7:1 or better, for low vision. Dracula is
-built on the official
-palette, with its purple, orange, yellow, green and cyan carried into Live
-mode's markers; its dimmed markers are a lighter Comment so they read at
-4.5:1. Dark themes are a matter of preference, not a remedy for tired eyes.
-Fonts come from your system: the reading font and the code font are both
-yours to pick.
+## What it leaves out
 
-For dyslexia, spacing is the part with evidence behind it. **Text spacing**
-in the settings popup widens letters and words together. Serif or Sans, the
-italics switch and the built-in **Wide spacing** profile (wider spacing, an
-upright sans face and a shorter line) help some readers and not others, so
-try them on your own documents. Atkinson Hyperlegible, a face made for low
-vision, is not bundled; once installed, pick it from the Reading font list.
+It is a Markdown editor and nothing else: no export to HTML or PDF, spell
+check, plugins, sync or remote images. Read edits files up to 256 KB; above
+that it is a read-only page. Live styles up to 300 KB; above that it shows
+as Source.
 
-There is no separate colour-blind theme because the built-ins do not need
-one. Every built-in theme is checked in the test suite under simulated
-protanopia, deuteranopia and tritanopia (Machado et al. 2009): text stays at
-4.5:1 or better and the selection stays visible. Dracula keeps its canonical
-red and selection, the one accepted exception. Theme files get the same check,
-written to `settings-notices.txt` for you or your agent to read.
+Saves are atomic, and unsaved edits survive a crash ([details](docs/interface.md#files)).
 
-## Everything else you would expect
-
-<p align="center">
-  <img src="docs/images/find.png" alt="Find in Live mode with the Dracula theme: the query fts5 typed in the find bar, '1 of 6' matches, and the first match marked in the heading">
-</p>
-
-- **Find** in all three modes (Ctrl+F), with a match count and case
-  matching.
-- **Drop a file to open it.** Drop one or many; each gets a tab. A file that
-  is already open switches to its tab.
-- **Copy as it stands.** Copy document in the bar copies the whole
-  document's Markdown, not HTML, and in Read every code block has its own
-  Copy. Undo and Redo sit beside it, and a right-click on any text gives
-  cut, copy and paste.
-- **Your work is safe.** Saves go to a temporary file first and then replace
-  the original, so a crash mid-save never leaves half a file. Unsaved edits
-  are kept for recovery after a crash, and a file changed on disk by another
-  program is noticed. Saving is yours to do unless you turn on "Save as you
-  type" (`files.autosave`), which saves a named file after a pause in
-  typing and never over a change another program made.
-- **One window.** Opening another file from Explorer adds a tab to the
-  window you already have.
-
-Things it does not do: export to HTML or PDF, spell check, plugins, sync, or
-fetch remote images. Live styling stops at 300 KB (the `files.live_max_kb`
-setting), so a larger file in Live shows as Source, and Read stops editing
-above 256 KB.
-
-## Keyboard
-
-| Keys | Does |
-|---|---|
-| Ctrl+Shift+E | Cycle Source, Live, Read |
-| Ctrl+N / Ctrl+O | New, open |
-| Ctrl+S / Ctrl+Shift+S | Save, save as |
-| Ctrl+W / Ctrl+Q | Close tab, quit |
-| Ctrl+Tab / Ctrl+Shift+Tab | Next and previous tab (also Ctrl+PageDown / Ctrl+PageUp) |
-| Ctrl+F | Find; Enter or F3 for the next match, Shift with either for the previous |
-| Ctrl+Shift+C | Copy the whole document |
-| Ctrl+, | Settings |
-| Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in, out, reset (Ctrl+wheel zooms too) |
-| Esc | Close the popup or find |
-| Tab / Shift+Tab | In a list, nest or lift the item; over a selection, indent or outdent its lines; in a Read table cell, go to the next or previous cell with its text selected; elsewhere Tab indents |
-| Esc, then Tab | Leave the editor for the bar |
-| Ctrl+B / Ctrl+I / Ctrl+E | Bold, italic, inline code (Ctrl+Shift+X strikes through) |
-| Ctrl+K | Link: type the address, Enter writes it, Esc cancels; Ctrl+click opens a link |
-| Ctrl+Shift+1 to 6 / Ctrl+Shift+N | Heading 1 to 6, normal text |
-| Ctrl+Shift+7 / 8 / 9 | Numbered, bullet, task list |
-| Ctrl+Shift+. / Ctrl+Shift+K | Quote, code block |
-| Ctrl+Enter | Tick or untick a task |
-| Menu key / Shift+F10 | The right-click menu at the caret, with every format |
-
-Each formatting key works in every mode and toggles: press it again to take
-the format off.
-
-Each shortcut in the `shortcuts` table can be rebound, given a second
-chord, or turned off in `settings.json`. Tab and Shift+Tab, Esc then Tab,
-Enter and F3 in Find, and the menu keys are fixed.
-
-## Build and run
+## Build from source
 
 You need a Rust toolchain ([rustup](https://rustup.rs)). Then:
 
@@ -300,6 +141,8 @@ the app that opens `.md` files. It is made and tested on Windows.
 
 ## Development
 
+[![CI](https://img.shields.io/github/actions/workflow/status/jameskrape/ez-md/ci.yml?branch=main&label=CI)](https://github.com/jameskrape/ez-md/actions/workflows/ci.yml)
+
 `cargo test` runs the tests alone. The gate runs formatting, lints, the tests
 and the repository checks in one command (it needs bash; Git Bash works on
 Windows):
@@ -308,10 +151,7 @@ Windows):
 bash scripts/check.sh
 ```
 
-Code comments and the research briefs cite rule codes (R-...) and review and
-round numbers from the design record, which is not published. This is a
-personal project shared to show how it is made; it does not take
-contributions.
+Personal project; not taking contributions.
 
 The Dracula theme follows the [Dracula](https://draculatheme.com) palette,
 and the Night owl sample theme follows Sarah Drasner's Night Owl.

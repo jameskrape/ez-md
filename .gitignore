@@ -51,6 +51,7 @@ Thumbs.db
 
 # Rust build output
 /target/
+/dist/
 
 # Local agent rule files; never committed.
 CLAUDE.md
