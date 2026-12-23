@@ -199,9 +199,20 @@ impl Table {
         let Some(old) = parse(src) else {
             return self.write();
         };
-        let tight = !lines[1].trim_start().starts_with("| ");
+        // A table nested in a list item keeps its indent on every line.
+        let indent = &lines[1][..lines[1].len() - lines[1].trim_start().len()];
+        let lines: Vec<&str> = (lines.iter())
+            .map(|l| l.strip_prefix(indent).unwrap_or(l))
+            .collect();
+        let indented = |s: String| {
+            (s.lines())
+                .map(|l| format!("{indent}{l}"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let tight = !lines[1].starts_with("| ");
         if old.write_styled(tight) == lines.join("\n") {
-            return self.write_styled(tight);
+            return indented(self.write_styled(tight));
         }
         let plain = |cells: &[String]| format!("| {} |", cells.join(" | "));
         // Each row keeps its source line when an old row, in order, matches it.
@@ -225,7 +236,7 @@ impl Table {
                 });
             }
         }
-        out.join("\n")
+        indented(out.join("\n"))
     }
 
     /// The source lines, columns padded to line up, no trailing newline.
@@ -318,6 +329,28 @@ impl Table {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A table indented under a list item keeps its indent on every line it
+    /// rewrites, so the rows stay in the item and the table.
+    #[test]
+    fn write_over_keeps_an_indented_table_indented() {
+        let src = "  | Name | Qty |\n  |------|-----|\n  | ab   | 1   |\n  | cd   | 2   |";
+        let mut t = parse(src).unwrap();
+        t.set(1, 0, "abc");
+        t.insert_row(3);
+        let out = t.write_over(src);
+        assert_eq!(out.lines().count(), 5, "{out:?}");
+        assert!(out.lines().all(|l| l.starts_with("  |")), "{out:?}");
+        assert_eq!(parse(&out).unwrap(), t);
+        // A lined-up indented table is written lined up, still indented.
+        let lined = "  | Name | Qty |\n  | ---- | --- |\n  | ab   | 1   |";
+        let mut t = parse(lined).unwrap();
+        t.set(1, 0, "abcdef");
+        assert_eq!(
+            t.write_over(lined),
+            "  | Name   | Qty |\n  | ------ | --- |\n  | abcdef | 1   |"
+        );
+    }
 
     /// Final review G2: find maps a match in the source to its cell.
     #[test]
