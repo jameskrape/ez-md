@@ -1244,7 +1244,7 @@ fn paint(
                         && !r.table_wide
                         && let Some(&(row, col, _)) = hit
                     {
-                        open_cell(ui.ctx(), editor, src.start, row, col);
+                        open_cell_at(ui.ctx(), editor, src.start, row, col, click);
                     }
                     tables.push(TableDrawn {
                         src: src.clone(),
@@ -1633,6 +1633,9 @@ struct CellEdit {
     /// Redo brings back once the document has stepped back past the cell
     /// (round 22 N3).
     top: Option<String>,
+    /// Where the click that opened the cell landed; the caret goes there on
+    /// the field's first frame.
+    at: Option<egui::Pos2>,
 }
 
 fn cell_id() -> Id {
@@ -1641,6 +1644,18 @@ fn cell_id() -> Id {
 
 /// Starts editing cell (`row`, `col`) of the table starting at byte `table`.
 pub fn open_cell(ctx: &egui::Context, editor: Id, table: usize, row: usize, col: usize) {
+    open_cell_at(ctx, editor, table, row, col, None);
+}
+
+/// As `open_cell`, with the caret put at `at`, where a click landed.
+fn open_cell_at(
+    ctx: &egui::Context,
+    editor: Id,
+    table: usize,
+    row: usize,
+    col: usize,
+    at: Option<egui::Pos2>,
+) {
     let c = CellEdit {
         editor,
         table,
@@ -1659,6 +1674,7 @@ pub fn open_cell(ctx: &egui::Context, editor: Id, table: usize, row: usize, col:
         last_hover: None,
         back: None,
         top: None,
+        at,
     };
     ctx.data_mut(|d| {
         d.insert_temp(cell_id(), Some(c));
@@ -2101,6 +2117,16 @@ fn table_cells(
                         // the frame after it still lands.
                         .lock_focus(true)
                         .show(ui);
+                    // shortcut: the click maps through the raw Markdown galley, so
+                    // in a cell with hidden markers the caret lands at the nearest
+                    // source character; map through the drawn cell if it bites.
+                    if let Some(p) = c.at.take() {
+                        let mut st = o.state.clone();
+                        let at = o.galley.cursor_from_pos(p - o.galley_pos);
+                        st.cursor
+                            .set_char_range(Some(egui::text::CCursorRange::one(at)));
+                        st.store(ui.ctx(), field);
+                    }
                     crate::text_menu::attach(ui, &o, &mut buf, false, false, None, false);
                     let r = o.response;
                     if focused && over_format && !r.has_focus() {
@@ -2478,6 +2504,7 @@ fn table_cells(
         c.buf = None;
         c.focus = true;
         c.select = matches!(act, CellMove::Next | CellMove::Prev);
+        c.at = None;
         c.settle = 3;
         ctx.data_mut(|d| d.insert_temp(cell_id(), Some(c)));
         fresh_field(&ctx);

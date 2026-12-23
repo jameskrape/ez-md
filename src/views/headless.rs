@@ -3241,6 +3241,60 @@ fn a_click_on_the_card_that_is_no_action_never_strands_the_cell() {
     }
 }
 
+/// A click that opens a closed cell leaves the caret at the clicked
+/// character, so typing lands there, in the first column (which hangs its
+/// padding into the margin) and in a later one.
+#[test]
+fn a_click_into_a_cell_puts_the_caret_at_the_click() {
+    let text = "Para.\n\n| abcdefgh | ijklmnop |\n|---|---|\n| qrstuvwx | 12345678 |\n";
+    for (col, cell, other) in [(0, "qrstuvwx", "12345678"), (1, "12345678", "qrstuvwx")] {
+        let mut w = Win::new();
+        w.step = 0.05;
+        let mut d = Document::new_untitled(Mode::Read);
+        d.text = text.into();
+        w.caret(&mut d, 0);
+        let id = super::editor_id(&d);
+        // The boundary after the cell's 2nd character, as drawn.
+        let pos = w
+            .run(&mut d, vec![])
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == cell => Some(
+                    t.pos
+                        + t.galley
+                            .pos_from_cursor(egui::text::CCursor::new(2))
+                            .left_center()
+                            .to_vec2()
+                        + egui::vec2(1.0, 0.0),
+                ),
+                _ => None,
+            })
+            .expect("cell not drawn");
+        let [down, up] = click_at(pos);
+        w.run(&mut d, vec![egui::Event::PointerMoved(pos), down]);
+        w.run(&mut d, vec![up]);
+        for _ in 0..3 {
+            w.run(&mut d, vec![]);
+        }
+        assert_eq!(super::read::edit::cell_at(&w.ctx, id), Some((1, col)));
+        w.run(&mut d, vec![egui::Event::Text("X".into())]);
+        w.run(&mut d, vec![]);
+        let start = d.text.find("| abc").unwrap();
+        let t = crate::markdown::table::parse(&d.text[start..]).unwrap();
+        let typed = t.rows[1][col].find('X');
+        assert!(
+            typed.is_some_and(|i| (1..=3).contains(&i)),
+            "col {col}: X at {typed:?} in {:?}",
+            d.text
+        );
+        assert_eq!(
+            t.rows[1][1 - col],
+            other,
+            "col {col}: the other cell changed"
+        );
+    }
+}
+
 /// Round 16 S1: with a cell open, a click on text below the table closes
 /// the cell and puts the caret where the click landed, as the same click
 /// with no cell open does; typing then lands in the clicked word.
