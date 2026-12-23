@@ -1919,7 +1919,7 @@ fn table_cells(
     let close =
         |ctx: &egui::Context| ctx.data_mut(|d| d.insert_temp::<Option<CellEdit>>(cell_id(), None));
     let Some(t) = tables.iter().find(|t| t.src.start == c.table) else {
-        if !page::parse(&doc.text)
+        if !page_for(&ctx, doc.id, &doc.text)
             .drawn
             .iter()
             .any(|(r, _)| r.start == c.table)
@@ -2602,7 +2602,7 @@ fn image_card(
         |ctx: &egui::Context| ctx.data_mut(|d| d.insert_temp::<Option<ImageCard>>(key, None));
     let Some((line, rect)) = images.iter().find(|(r, _)| r.start == c.line).cloned() else {
         // Off screen: keep it unless the line is gone.
-        if !page::parse(&doc.text)
+        if !page_for(&ctx, doc.id, &doc.text)
             .drawn
             .iter()
             .any(|(r, _)| r.start == c.line)

@@ -5510,6 +5510,62 @@ fn caret_moves_never_reparse() {
     assert_eq!(after - before, 0, "caret moves reparsed the page");
 }
 
+/// An open cell or image card scrolled out of view stays open, and the
+/// frames while it is away never reparse the page.
+#[test]
+fn an_open_cell_or_card_out_of_view_never_reparses() {
+    use crate::markdown::page::PARSES;
+    let mut text = "| a | b |\n|---|---|\n| 1 | 2 |\n\n![pic](p.png)\n\n".to_owned();
+    for i in 0..200 {
+        text.push_str(&format!("Line {i}.\n\n"));
+    }
+    for cell in [true, false] {
+        let mut w = Win::new();
+        w.step = 0.05;
+        let mut d = Document::new_untitled(Mode::Read);
+        d.text = text.clone();
+        w.caret(&mut d, 0);
+        let id = super::editor_id(&d);
+        match cell {
+            true => super::read::edit::open_cell(&w.ctx, id, 0, 1, 0),
+            false => super::read::edit::open_image_card(&w.ctx, id, text.find("![").unwrap()),
+        }
+        for _ in 0..5 {
+            w.run(&mut d, vec![]);
+        }
+        let at = egui::pos2(450.0, 600.0);
+        let wheel = egui::Event::MouseWheel {
+            unit: egui::MouseWheelUnit::Point,
+            delta: egui::vec2(0.0, -3000.0),
+            phase: egui::TouchPhase::Move,
+            source: egui::MouseWheelSource::Unknown,
+            modifiers: egui::Modifiers::NONE,
+        };
+        w.run(&mut d, vec![egui::Event::PointerMoved(at), wheel]);
+        for _ in 0..10 {
+            w.run(&mut d, vec![]);
+        }
+        let image = read_char_pos(&w, &d, text.find("![").unwrap());
+        assert!(
+            image.y < 0.0,
+            "cell {cell}: not scrolled away, image at {image:?}"
+        );
+        let before = PARSES.with(|n| n.get());
+        for _ in 0..3 {
+            w.run(&mut d, vec![]);
+        }
+        let after = PARSES.with(|n| n.get());
+        match cell {
+            true => assert!(
+                super::read::edit::cell_at(&w.ctx, id).is_some(),
+                "cell closed"
+            ),
+            false => assert!(super::read::edit::card_open(&w.ctx, id), "card closed"),
+        }
+        assert_eq!(after - before, 0, "cell {cell}: reparsed off screen");
+    }
+}
+
 /// R-K1g (8): with the bubble up and nothing changing, a frame never
 /// rescans the document for the bubble's ticks (the 256 KB bench).
 #[test]
