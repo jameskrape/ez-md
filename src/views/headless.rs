@@ -1774,7 +1774,7 @@ fn enter_in_live_continues_a_list() {
 
 const SHIFT: egui::Modifiers = egui::Modifiers::SHIFT;
 
-/// R-K1d, the owner's complaint: Tab on a list item nests it, in every mode,
+/// R-K1d: Tab on a list item nests it, in every mode,
 /// Shift+Tab lifts it back, and the editor keeps the keyboard focus.
 #[test]
 fn tab_nests_a_list_item_and_shift_tab_lifts_it() {
@@ -1930,8 +1930,8 @@ fn tab_outside_a_list_keeps_focus() {
     }
 }
 
-/// R-K1e, the owner's "trying to make bullet points don't seem to work
-/// right": typing a list marker in Read turns the line into a list item at
+/// R-K1e, so making a list just works: typing a list marker in Read turns
+/// the line into a list item at
 /// once, caret or not, and the list goes on with Enter and nests with Tab.
 #[test]
 fn typing_a_marker_in_read_makes_a_list_at_once() {
@@ -2085,7 +2085,7 @@ fn middle_click_autoscroll_scrolls_and_a_key_ends_it() {
     assert_eq!(doc.scroll, stopped, "still scrolling after a key");
 }
 
-/// R-K1c, the owner's "I also managed to break the bullet points": Enter on an
+/// R-K1c, so lists cannot be broken by Enter: Enter on an
 /// empty nested item lifts it a level, and on an empty top-level item ends
 /// the list, so pressing Enter again and again never makes a run of empty
 /// items. Source has no list continuation at all.
@@ -2125,7 +2125,7 @@ fn enter_on_empty_items_lifts_then_ends_the_list() {
     assert_eq!(shown(&w, &d), "- a\n\n|\n");
 }
 
-/// The owner's Read screenshot: an empty item is a full row with its own
+/// Seen in a Read capture: an empty item is a full row with its own
 /// bullet, never a zero-height row whose bullet lands on the next one.
 #[test]
 fn empty_items_in_read_keep_their_rows() {
@@ -2146,7 +2146,7 @@ fn empty_items_in_read_keep_their_rows() {
     }
 }
 
-/// R-A9, the owner's "the table is jank": Live lays a table's rows out in the
+/// R-A9, so tables read cleanly: Live lays a table's rows out in the
 /// code font, so a table written with aligned pipes shows them aligned.
 #[test]
 fn live_table_pipes_line_up() {
@@ -2187,8 +2187,8 @@ fn live_table_pipes_line_up() {
     }
 }
 
-/// R-M6, the owner's "Change the sizing of the cursor so its more right sized
-/// with how the text is": the caret spans the font at the caret, body or
+/// R-M6, so the caret matches the text it sits in: the caret spans the font
+/// at the caret, body or
 /// heading, not the whole line.
 #[test]
 fn the_caret_is_sized_to_its_text() {
@@ -2782,7 +2782,7 @@ fn the_context_menu_removes_a_link() {
     assert_eq!(d.text, "Go to the site now.\n");
 }
 
-/// Drive test R12 (replacing review 08's room under the table): the table
+/// Replacing review 08's room under the table, the table
 /// card floats over the page, as a popover does, so opening a cell moves no
 /// text; it sits below the table, clear of the cell being edited.
 #[test]
@@ -2873,8 +2873,8 @@ fn an_open_cell_keeps_the_pages_text_spacing() {
     }
 }
 
-/// Owner, 2026-12-07: "a line number option in the settings that is off by
-/// default". On, Source and Live number each source line in the margin left
+/// Line numbers are a Settings option, off by default.
+/// On, Source and Live number each source line in the margin left
 /// of the text, level with its first row; a wrapped line gets one number.
 fn flat(shape: &egui::Shape, f: &mut dyn FnMut(&egui::Shape)) {
     match shape {
@@ -2934,8 +2934,8 @@ fn line_numbers_are_off_by_default_and_number_each_line() {
     }
 }
 
-/// Owner, 2026-12-07: "it uses like the width of the others as opposed to
-/// the new wider width": typing into a cell widens its column as it goes, so
+/// A cell must never stay at the old, narrower width while typed into:
+/// typing into a cell widens its column as it goes, so
 /// the editor never wraps inside the old width and spills over the rows below.
 #[test]
 fn typing_in_a_cell_widens_its_column() {
@@ -3052,7 +3052,7 @@ fn an_open_header_cell_keeps_the_drawn_headers_face() {
     assert_eq!(seen[0], seen[1], "the editor against the drawn header");
 }
 
-/// Drive test R7: a table wider than the column scrolls sideways in
+/// A table wider than the column scrolls sideways in
 /// editable Read too (R-B3), instead of being cut off.
 #[test]
 fn a_wide_table_in_read_scrolls_sideways() {
@@ -3144,7 +3144,7 @@ fn a_new_row_in_a_wide_table_takes_the_typing() {
     assert!(lines[5].contains("ww"), "the new row is {:?}", lines[5]);
 }
 
-/// Drive test R6: after a card button (Column right) the pointer still rests
+/// After a card button (Column right) the pointer still rests
 /// on the card, and Escape must still leave the cell; a new empty column is
 /// wide enough for its editor.
 #[test]
@@ -3295,7 +3295,7 @@ fn a_click_below_an_open_cell_puts_the_caret_at_the_click() {
     }
 }
 
-/// Drive test R15: Escape from a cell puts the caret back on the table's
+/// Escape from a cell puts the caret back on the table's
 /// stop (its start, where the ring shows), not on the line under it.
 #[test]
 fn escape_from_a_cell_returns_to_the_table_stop() {
@@ -3321,7 +3321,7 @@ fn escape_from_a_cell_returns_to_the_table_stop() {
     assert!(w.ctx.memory(|m| m.has_focus(id)), "the page lost the focus");
 }
 
-/// Drive test R9: text typed in the frame right after Tab lands in the next
+/// Text typed in the frame right after Tab lands in the next
 /// cell; Tab never hands the focus to the table card on its way.
 #[test]
 fn typing_right_after_tab_reaches_the_next_cell() {
@@ -3379,7 +3379,7 @@ fn tab_into_a_cell_selects_its_text() {
     assert!(d.text.contains("| 7 | 2x | 9 |"), "{:?}", d.text);
 }
 
-/// Drive test R2: text typed into a cell is in the document at once, so the
+/// Text typed into a cell is in the document at once, so the
 /// tab shows unsaved (is_dirty compares the text), Ctrl+S saves it and closing asks; Escape restores the
 /// cell; leaving it is one undo step.
 #[test]
@@ -3427,7 +3427,7 @@ fn typing_in_a_cell_reaches_the_document() {
     assert_eq!(d.text, text, "one undo takes the cell edit back");
 }
 
-/// Drive test R11 (c): the first column's text sits on the text edge, so
+/// The first column's text sits on the text edge, so
 /// its cell editor hangs its padding into the margin and the text does not
 /// jump when the cell opens.
 #[test]
@@ -3507,7 +3507,7 @@ fn escape_after_a_save_keeps_the_saved_cell() {
     assert!(!d.is_dirty(), "the tab turned dirty");
 }
 
-/// Owner, 2026-12-07: a cell being edited is as wide as its column, not as
+/// A cell being edited is as wide as its column, not as
 /// its own short text, so a column widened by another row keeps its width.
 #[test]
 fn a_cell_editor_spans_its_column() {
@@ -5023,7 +5023,7 @@ fn the_image_card_edits_and_removes() {
         field.is_some() && field != Some(super::editor_id(&d)),
         "no card field"
     );
-    // Impeccable: the picture keeps its selection ring while its card is open.
+    // Design review: the picture keeps its selection ring while its card is open.
     let accent = crate::theme::builtin(&w.settings.theme).accent.0;
     let shapes = w.run(&mut d, vec![]);
     let ring = shapes.iter().any(|s| {
@@ -5425,7 +5425,7 @@ fn an_idle_bubble_never_rescans() {
     assert_eq!(SCANS.with(|n| n.get()) - before, 0, "idle frames rescanned");
 }
 
-/// Impeccable (R-K1g (8)): the bubble's six labels share one baseline.
+/// Design review (R-K1g (8)): the bubble's six labels share one baseline.
 #[test]
 fn the_bubble_labels_share_a_baseline() {
     let mut w = Win::new();
@@ -5462,7 +5462,7 @@ fn the_bubble_labels_share_a_baseline() {
 
 /// R-K1g (5), second landing: a click on a cell edits it in place; Tab
 /// moves to the next cell and Enter down a row, each commit one undo step
-/// that rewrites only the changed rows (drive test R16).
+/// that rewrites only the changed rows.
 #[test]
 fn table_cells_edit_in_place() {
     let text = "Para.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nEnd.\n";
@@ -5569,7 +5569,7 @@ fn ctrl_k_asks_for_an_address_and_writes_the_link() {
         Some(super::format::link_field_id()),
         "the field has no focus"
     );
-    // Impeccable: the text the link will wrap stays marked while the field is open.
+    // Design review: the text the link will wrap stays marked while the field is open.
     let tint = super::format::pending_tint(&crate::theme::builtin(&w.settings.theme));
     let shapes = w.run(&mut d, vec![]);
     let marked = shapes.iter().any(
@@ -5656,7 +5656,7 @@ fn hovering_a_link_brings_its_card() {
     assert_eq!(d.text, "Go to the site now.\n");
 }
 
-/// Drive test R14: a link to a file beside the document gets Open on its
+/// A link to a file beside the document gets Open on its
 /// card too, and Open asks the app to open that file in a tab.
 #[test]
 fn a_local_link_card_opens_the_file() {
@@ -5695,7 +5695,7 @@ fn a_local_link_card_opens_the_file() {
     assert!(w.opened.is_empty(), "a local file went to the browser");
 }
 
-/// Drive test R14: while an image's card is open, resting on a link brings
+/// While an image's card is open, resting on a link brings
 /// no second card over it.
 #[test]
 fn no_link_card_over_an_open_image_card() {
@@ -5719,7 +5719,7 @@ fn no_link_card_over_an_open_image_card() {
     assert_eq!(super::format::link_card(&w.ctx), None, "two cards at once");
 }
 
-/// Drive test R1: Remove on the card of either of two links in a line,
+/// Remove on the card of either of two links in a line,
 /// under a heading and a paragraph, keeps the text and does not crash.
 #[test]
 fn removing_one_of_two_links_from_its_card() {
@@ -5782,7 +5782,7 @@ fn select(w: &Win, d: &Document, a: usize, b: usize) {
     st.store(&w.ctx, id);
 }
 
-/// Drive test E1: Tab over a selection outside a list indents the lines it
+/// Tab over a selection outside a list indents the lines it
 /// touches and Shift+Tab takes the indent back; the text is never replaced.
 #[test]
 fn tab_over_a_selection_indents_its_lines() {
@@ -5801,7 +5801,7 @@ fn tab_over_a_selection_indents_its_lines() {
     }
 }
 
-/// Drive test E11: Enter in Source continues a list as it does in Live, and
+/// Enter in Source continues a list as it does in Live, and
 /// Enter on an empty item ends it.
 #[test]
 fn enter_continues_a_list_in_source_as_in_live() {
@@ -5816,7 +5816,7 @@ fn enter_continues_a_list_in_source_as_in_live() {
     assert_eq!(shown(&w, &d), "- one\n- |\n");
 }
 
-/// Drive test E7: with word wrap off, a long line stays one row in Source
+/// With word wrap off, a long line stays one row in Source
 /// and Live (the view scrolls sideways, R10).
 #[test]
 fn word_wrap_off_keeps_a_long_line_on_one_row() {
@@ -5842,7 +5842,7 @@ fn word_wrap_off_keeps_a_long_line_on_one_row() {
     }
 }
 
-/// Drive tests E9 and R10: moving the caret is no undo step, and it keeps
+/// Moving the caret is no undo step, and it keeps
 /// Redo.
 #[test]
 fn caret_moves_neither_take_an_undo_step_nor_drop_redo() {
@@ -5879,7 +5879,7 @@ fn caret_moves_neither_take_an_undo_step_nor_drop_redo() {
     assert_eq!(d.text, "ABhello world\n", "the caret move dropped Redo");
 }
 
-/// Drive tests AE-4 and R13: the link card never draws over the right-click
+/// The link card never draws over the right-click
 /// menu.
 #[test]
 fn the_link_card_goes_while_the_menu_is_open() {
@@ -5916,7 +5916,7 @@ fn the_link_card_goes_while_the_menu_is_open() {
     );
 }
 
-/// Drive test AE-5: in a small window the right-click menu fits (it
+/// In a small window the right-click menu fits (it
 /// scrolls), so every item can be reached.
 #[test]
 fn the_right_click_menu_fits_a_small_window() {
@@ -5968,7 +5968,7 @@ fn a_click_below_the_text_puts_the_caret_at_the_end() {
     }
 }
 
-/// Drive test NEW-2: Left, Right, Backspace and Delete step over a whole
+/// Left, Right, Backspace and Delete step over a whole
 /// grapheme cluster (a ZWJ family, a skin tone, a combining accent, an
 /// emoji's variation selector) in every editor, so none is ever split.
 #[test]
@@ -6005,7 +6005,7 @@ fn caret_keys_step_over_whole_grapheme_clusters() {
     }
 }
 
-/// Drive test NEW-8: Ctrl+End shows the end even when the caret is
+/// Ctrl+End shows the end even when the caret is
 /// already there (after a wheel scroll, or put there without a scroll).
 #[test]
 fn ctrl_end_shows_the_end_with_the_caret_already_there() {
@@ -6037,7 +6037,7 @@ fn ctrl_end_shows_the_end_with_the_caret_already_there() {
     }
 }
 
-/// Drive test R11 (f): in the editable Read view a table still shows the
+/// In the editable Read view a table still shows the
 /// rule under its last row; its clip used to cut the rule centred on the
 /// table's bottom edge.
 #[test]

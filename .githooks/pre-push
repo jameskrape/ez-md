@@ -1,9 +1,20 @@
 #!/usr/bin/env bash
-# The full gate, tests included, before every push.
+# The full gate, tests and the messages of the pushed commits included, before every push.
 # Enable once per clone:  git config core.hooksPath .githooks
 # Skip once:              SKIP_REPO_HOOKS=1 git push ...   (or git push --no-verify)
 if [ "${SKIP_REPO_HOOKS:-0}" = 1 ]; then
   echo "pre-push: skipped (SKIP_REPO_HOOKS=1)"
   exit 0
 fi
+# git sends "<local ref> <local sha> <remote ref> <remote sha>" per pushed ref; check.sh
+# scans the commits each one adds (a new branch: those on no remote-tracking ref yet).
+PUSH_REVS=""
+while read -r _ local_sha _ remote_sha; do
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac # all zeros: a deletion adds nothing
+  case "$remote_sha" in
+    *[!0]*) PUSH_REVS+="$remote_sha..$local_sha"$'\n' ;;
+    *) PUSH_REVS+="$local_sha --not --remotes"$'\n' ;;
+  esac
+done
+export PUSH_REVS
 exec bash "$(git rev-parse --show-toplevel)/scripts/check.sh" < /dev/null

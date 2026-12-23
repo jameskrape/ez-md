@@ -163,7 +163,7 @@ pub fn indent(text: &str, a: usize, b: usize, out: bool) -> Option<(String, usiz
     Some((t, a, b))
 }
 
-/// Tab over a selection outside a list (drive test E1): every line the
+/// Tab over a selection outside a list: every line the
 /// selection touches moves `tab` spaces in (blank lines stay empty), or up to
 /// `tab` spaces out when `out`. `None` when no line can move.
 pub fn lines(
@@ -422,7 +422,7 @@ mod tests {
         );
     }
 
-    /// Drive test E10: a caret at the start of a line, before the marker's
+    /// A caret at the start of a line, before the marker's
     /// indent, moves that line's item, not the item around it.
     #[test]
     fn a_caret_at_a_line_start_moves_that_lines_item() {

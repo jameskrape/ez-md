@@ -23,7 +23,7 @@ The brief says so line by line; ez-md's three modes are a reasoned design, not a
    less text in the same amount of time, and produced more typesetting, orthographical,
    grammatical, and formatting errors", though they "more often report enjoying" their tool
    ([Knauff and Nejasmic 2014](https://doi.org/10.1371/journal.pone.0115069); analogue). This backs
-   the owner's Word-like Read (R-K1f) for writing, and backs keeping Source for people who like it.
+   the Word-like Read (R-K1f) for writing, and backs keeping Source for people who like it.
 2. **Most people never move to shortcuts.** Of 251 experienced Word users, "most ... rarely used
    the efficient keyboard shortcuts, favoring the use of icon toolbars"
    ([Lane et al. 2005](https://doi.org/10.1207/s15327590ijhc1802_1)). Once Read hides the markers,
@@ -174,15 +174,15 @@ corner glyph plus a 900 ms name (R-F15); it cuts (b) with the character scroll a
    convention, not experiment.
 2. **Live as the default mode** is not what the prose analogue (Knauff 2014) or the Word-like
    direction in R-K1f points to; a marker-free Read default would be. Evidence type: analogue;
-   the owner's words name both views and do not settle the default.
+   the requirements name both views and do not settle the default.
 3. **A formatting surface reached mainly by shortcut**, if R-K1g goes that way, would contradict
    Lane 2005. Not yet built, so this is a constraint on the design, not a fault today.
 4. **Tab capture without a stated way out** would contradict WCAG 2.1.2. To be checked, not
    assumed.
 
-The owner's words outrank all four under R-L1 (precedence 1): Read as a word processor, edits in
+The stated requirements outrank all four under R-L1 (precedence 1): Read as a word processor, edits in
 Read, Tab nesting and "a million settings" stand. The points above are about defaults, chords and
-discoverability inside those words.
+discoverability inside those requirements.
 
 ## Recommendations
 

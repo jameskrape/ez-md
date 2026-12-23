@@ -3,7 +3,7 @@
 Briefs that ground ez-md's design and features in published work on reading, vision, editing and
 interface design, written on 2026-12-05. They are why the project can say what a design choice is
 for and where that reason comes from, and where a choice is taste and no more. Rule codes (R-...)
-and review, round and drive test numbers in the briefs refer to the design record, which is not
+and review and round numbers in the briefs refer to the design record, which is not
 published.
 
 ## The briefs
@@ -29,9 +29,9 @@ Inclusive design and feature briefs:
 
 ## How the research was done
 
-- **Each brief was written by one agent with web search**, working to the owner's request to
-  "back a lot of the key design elements ... in research" and to make sure features "will help my
-  workflow and others' workflows too".
+- **Each brief was written by one agent with web search**, working to a request to
+  back the key design elements with research and to check that each feature helps real
+  workflows.
 - **Sources are linked, by DOI where one was confirmed.** For the first four briefs (reading
   typography, themes and contrast, editing modes, minimal chrome), 52 DOIs were
   resolved through the Crossref API and each matched on title, authors and year. Quotes and

@@ -153,8 +153,8 @@ pick, and making a trial cheap.
   [Lorch 1989](https://doi.org/10.1007/BF01320135); theory:
   [Lemarié et al. 2008](https://doi.org/10.1080/00461520701756321)).
 
-This is the research case for the owner's first requirement of Live ("a h1 header looks like an
-h1 header"): rendered headings are not decoration, they change what readers take from the text.
+This is the research case for the first requirement of Live, that an H1 heading looks like an
+H1 heading: rendered headings are not decoration, they change what readers take from the text.
 
 ez-md's default ratios step as follows: H1 to H2 1.25, H2 to H3 1.23, H3 to H4 1.13, H4 to H5
 1.15, H5 to H6 1.11. A scale that holds 20% across six levels from 0.9 would need H1 at 2.24.
@@ -197,7 +197,7 @@ ez-md's default ratios step as follows: H1 to H2 1.25, H2 to H3 1.23, H3 to H4 1
 4. **Paragraph spacing 0.85B** against the WCAG 1.4.8 figure (weak: the figure has no study behind
    it).
 
-None of these touches the owner's own words, so under R-L1 they are precedence level 2 (reading
+None of these touches a stated requirement, so under R-L1 they are precedence level 2 (reading
 performance) against earlier design rulings, and each needs a ruling before a default changes.
 
 ## Recommendations
@@ -225,8 +225,8 @@ egui 0.38 cannot ask a font for its lining figures (the OpenType `lnum` feature)
 table column of numbers is drawn in the interface face, which has lining figures, when the
 reading face's "3" measures below the line (`fonts::old_style_figures`).
 
-Basis: a direct capture of `samples/tour.md` in Read (drive test R11(a), and the owner's "the
-table in this view looks weird"), and the typographic convention that figures in tables are
+Basis: a direct capture of `samples/tour.md` in Read, where the table looked uneven,
+and the typographic convention that figures in tables are
 lining. The convention is uncited here; no controlled study of reading speed or accuracy with
 old-style against lining figures in tables was found or run, so the evidence is weak. The
 interface face is drawn at 0.95 of the reading size so its larger x-height does not outweigh the

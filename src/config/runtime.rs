@@ -340,7 +340,7 @@ mod tests {
         assert!(rt.poll(&s2).is_none());
     }
 
-    /// Drive test AE-2: on a dark system, picking Light sticks (it equals the
+    /// On a dark system, picking Light sticks (it equals the
     /// default, so a plain diff dropped it), and a save while following the
     /// system does not freeze the system's theme into the file.
     #[test]
@@ -367,7 +367,7 @@ mod tests {
         assert_eq!(rt.follow_system(Some(true)).theme, "Light");
     }
 
-    /// Drive test NEW-4: on a dark system a fresh config shows System chosen,
+    /// On a dark system a fresh config shows System chosen,
     /// and a click on Dark, the theme the OS already shows, is saved and
     /// survives a restart on a light system.
     #[test]

@@ -638,7 +638,7 @@ fn column_align(md: Align, numeric: bool, setting: TableNumberAlign) -> Align {
 
 /// A table's rules over the page: the header's and the body's. The header
 /// holds the marks' 3:1 (R-Q2); body rules are lighter but hold 3:1 in High
-/// contrast (drive test R11 (e)).
+/// contrast.
 fn table_rules(pal: &Palette) -> (Color32, Color32) {
     let over = |a: f32| pal.page.0.lerp_to_gamma(pal.mark(), a);
     (over(1.0), over(0.6))
@@ -646,7 +646,7 @@ fn table_rules(pal: &Palette) -> (Color32, Color32) {
 
 /// Gives the room a wrapped column does not use (`used` of `widths`) to the
 /// columns still short of their `natural` width, in proportion to how much
-/// each wants (drive test R11 (g)).
+/// each wants.
 fn give_back(widths: &mut [f32], natural: &[f32], used: &[f32]) {
     let n = widths.len();
     // A column wrapping into less than its width keeps its lines at `used`.
@@ -668,7 +668,7 @@ fn give_back(widths: &mut [f32], natural: &[f32], used: &[f32]) {
 }
 
 /// Draws a horizontal rule `px` physical pixels thick on the pixel grid, so
-/// it is crisp at any scale (drive test R11 (d)).
+/// it is crisp at any scale.
 fn crisp_rule(p: &egui::Painter, x: egui::Rangef, y: f32, px: f32, color: Color32) {
     let ppp = p.pixels_per_point();
     let mut y = (y * ppp).round();
@@ -679,7 +679,7 @@ fn crisp_rule(p: &egui::Painter, x: egui::Rangef, y: f32, px: f32, color: Color3
 }
 
 /// A wrapped cell's galley with each line moved to `align` within the
-/// widest, so a centred or right cell aligns every line (drive test R8).
+/// widest, so a centred or right cell aligns every line.
 fn align_lines(g: Arc<Galley>, align: Align) -> Arc<Galley> {
     if matches!(align, Align::Left | Align::None) || g.rows.len() < 2 {
         return g;
@@ -777,7 +777,7 @@ fn table(ui: &mut egui::Ui, r: &mut R, aligns: &[Align], head: &[Cell], rows: &[
             }
         }
     }
-    // An empty column keeps room for its cell editor (drive test R6).
+    // An empty column keeps room for its cell editor.
     for c in 0..ncols {
         natural[c] = natural[c].max(pad(c) + b);
         min[c] = min[c].max(pad(c) + b);
@@ -808,7 +808,7 @@ fn table(ui: &mut egui::Ui, r: &mut R, aligns: &[Align], head: &[Cell], rows: &[
             let cells: Vec<_> = (0..ncols)
                 .map(|c| lay(ui, r, row, c, *bold, wrap_at(&widths, c)))
                 .collect();
-            // An empty row is still a line tall (drive test R5).
+            // An empty row is still a line tall.
             let tallest = (cells.iter().map(|(g, _)| g.size().y)).fold(b * lh, f32::max);
             let size = vec2(table_w, tallest + 2.0 * py);
             let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
@@ -847,7 +847,7 @@ fn table(ui: &mut egui::Ui, r: &mut R, aligns: &[Align], head: &[Cell], rows: &[
     r.aligns = aligns.clone();
     r.table_wide = table_w > avail + 0.5;
     if r.table_wide {
-        // Sideways, in editable Read too (drive test R7); the mouse drag
+        // Sideways, in editable Read too; the mouse drag
         // stays with the text there, the wheel and the bar scroll.
         let id = Id::unique(("read-table", r.doc_id, r.table_n));
         let view = ScrollArea::horizontal()
@@ -1596,7 +1596,7 @@ mod tests {
         }
     }
 
-    /// Drive test R5: an all-empty row is one line tall, not two paddings.
+    /// An all-empty row is one line tall, not two paddings.
     #[test]
     fn an_empty_table_row_is_a_line_tall() {
         let md = "| A | B |\n|---|---|\n|  |  |\n| 1 | 2 |\n";
@@ -1612,7 +1612,7 @@ mod tests {
         );
     }
 
-    /// Drive test R8: each wrapped line of a centred cell is centred, not
+    /// Each wrapped line of a centred cell is centred, not
     /// only the block of lines.
     #[test]
     fn wrapped_lines_in_a_centred_cell_are_each_centred() {
@@ -1634,7 +1634,7 @@ mod tests {
         }
     }
 
-    /// Drive test R11 (c), (d), (f): the first column's text lines up with
+    /// The first column's text lines up with
     /// the body text; rules are whole pixels (2 under the header, 1 between
     /// rows); the last row has a rule under it unless a thematic break
     /// follows (review 08 P3).
@@ -1669,7 +1669,7 @@ mod tests {
         );
     }
 
-    /// Drive test R11 (e): table rules hold 3:1 in High contrast, and Dark's
+    /// Table rules hold 3:1 in High contrast, and Dark's
     /// body rules are stronger than 1.79:1.
     #[test]
     fn table_rules_are_visible() {
@@ -1687,7 +1687,7 @@ mod tests {
         }
     }
 
-    /// Drive test R11 (g): a column that wraps into less than its width
+    /// A column that wraps into less than its width
     /// gives the rest to a column that still wraps.
     #[test]
     fn wrapped_columns_give_their_slack_back() {

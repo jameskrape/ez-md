@@ -18,14 +18,14 @@ fn ack(token: &str) -> Vec<u8> {
 
 /// A test or capture run (`EZ_MD_BACKGROUND`, or `EZ_MD_CAPTURE` in debug): the window
 /// opens unfocused and off-screen, never joins or raises a running window, and
-/// leaves the owner's desktop alone (R-E9).
+/// leaves the user's desktop alone (R-E9).
 pub fn background() -> bool {
     std::env::var_os("EZ_MD_BACKGROUND").is_some()
         || (cfg!(debug_assertions) && std::env::var_os("EZ_MD_CAPTURE").is_some())
 }
 
 /// `instance/instance.port` in the config dir: "<port> <token>". The token
-/// lets a process open files in the window, so its folder is the owner's only.
+/// lets a process open files in the window, so its folder is the current user's only.
 pub fn port_file(dir: &Path) -> PathBuf {
     dir.join("instance").join("instance.port")
 }

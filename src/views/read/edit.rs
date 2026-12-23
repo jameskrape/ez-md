@@ -773,8 +773,7 @@ fn reserve(ui: &mut egui::Ui, doc: &mut Document, env: &Env, page: &Page) -> Has
                 v
             }
         };
-        // The table card floats over the page: no room is kept for it
-        // (drive test R12).
+        // The table card floats over the page: no room is kept for it.
         out.insert(h, got);
     }
     out
@@ -975,7 +974,7 @@ pub fn show(
     ctx.data_mut(|d| d.insert_temp(crate::find::in_cell_id(id), in_cell));
     let out = source::editor(ui, doc, env, fonts::body(b), Some(&mut lay));
     // Room past the page's end only, so a card under a last table can still
-    // scroll into view (R-T2) while no text moves (drive test R12).
+    // scroll into view (R-T2) while no text moves.
     if let Some(c) = cell_edit(&ctx, id).filter(|c| c.card.is_positive()) {
         ui.add_space(c.card.height() + 8.0);
     }
@@ -990,7 +989,7 @@ pub fn show(
         return out;
     };
     // A card (Remove link) may have changed the text after it was laid out:
-    // its ranges are stale, so this frame paints nothing more (drive test R1).
+    // its ranges are stale, so this frame paints nothing more.
     if c.text != egui::util::hash(&doc.text) {
         ctx.request_repaint();
         return out;
@@ -1175,7 +1174,7 @@ fn paint(
                 let mut child = ui.new_child(UiBuilder::new().max_rect(rect).id_salt(salt));
                 r.table_n = 0;
                 // One pixel lower: the closing rule sits centred on the
-                // bottom edge (drive test R11 (f)).
+                // bottom edge.
                 let grown = Rect::from_min_max(rect.min, rect.max + vec2(0.0, 1.0));
                 child.set_clip_rect(grown.intersect(clip));
                 child.spacing_mut().item_spacing = vec2(0.0, 0.0);
@@ -1582,7 +1581,7 @@ struct CellEdit {
     /// S2 clear of the view's edges (the card's room appears a frame late).
     settle: u8,
     /// The document before this cell's first keystroke: typing writes the
-    /// cell into the document at once (drive test R2), Escape puts this back
+    /// cell into the document at once, Escape puts this back
     /// and leaving the cell makes the whole edit one undo step.
     orig: Option<String>,
     /// The table's columns of numbers, frozen while its cells are edited
@@ -2017,7 +2016,7 @@ fn table_cells(
     }
     let b = env.settings.base_size;
     let lh = env.settings.typography.body_line_height;
-    // The first column's text sits on the text edge (drive test R11 (c)):
+    // The first column's text sits on the text edge:
     // its editor hangs its padding into the margin.
     let lead = if c.col == 0 { b * 0.7 } else { 0.0 };
     let shown = egui::Area::new(cell_id().with("area"))
@@ -2070,7 +2069,7 @@ fn table_cells(
                         .align(egui::Align2([halign, egui::Align::Center]))
                         .desired_width(w)
                         // Tab moves between cells, never to the card: a key typed
-                        // the frame after it still lands (drive test R9).
+                        // the frame after it still lands.
                         .lock_focus(true)
                         .show(ui);
                     crate::text_menu::attach(ui, &o, &mut buf, false, false, None, false);
@@ -2090,7 +2089,7 @@ fn table_cells(
                 .inner
         });
     // The table card: row actions, column actions and the table as text,
-    // in three groups, 13 px, wrapping inside the text column (Impeccable).
+    // in three groups, 13 px, wrapping inside the text column (design review).
     // The card scrolls with its table and, like the text, under the bar.
     let view = ui.clip_rect();
     #[cfg(test)]
@@ -2282,7 +2281,7 @@ fn table_cells(
     let Some(act) = act else {
         // Typed text goes into the document now, so it is saved, counted as
         // unsaved and kept by recovery; the table relays out with it, so
-        // the column widens as it is typed (owner, 2026-12-07).
+        // the column widens as it is typed, so the editor never spills over the rows below.
         if model.rows[c.row][c.col] != buf {
             let mut m = model.clone();
             m.set(c.row, c.col, &buf);
@@ -2457,7 +2456,7 @@ fn table_cells(
 }
 
 /// Whether an image's card or a table cell's card is open over `editor`:
-/// a link's hover card then waits (drive test R14).
+/// a link's hover card then waits.
 pub fn card_open(ctx: &egui::Context, editor: Id) -> bool {
     card_line(ctx, editor).is_some() || cell_edit(ctx, editor).is_some()
 }
@@ -2568,7 +2567,7 @@ fn image_card(
                 .show(ui, |ui| {
                     ui.spacing_mut().item_spacing = vec2(8.0, 12.0);
                     // A 12 px muted caption 4 px over each field: the hint
-                    // goes once a field is filled (Impeccable).
+                    // goes once a field is filled (design review).
                     let field = |ui: &mut egui::Ui, buf: &mut String, id: &str, hint: &str| {
                         let muted = ui.visuals().weak_text_color();
                         ui.vertical(|ui| {

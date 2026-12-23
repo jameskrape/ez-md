@@ -35,9 +35,9 @@ web forms, consumer choice) carried over by judgment.
   with "a highly visible Skip option" (Kendrick 2020,
   [NN/g](https://www.nngroup.com/articles/mobile-app-onboarding/)). Mobile
   apps; analogue for a desktop editor.
-  - **Conflict, settled by precedence (R-L1):** the owner asked for
+  - **Conflict, settled by precedence (R-L1):** the requirement is
     onboarding with an in-app path over the look of the app (R-N1, R-N1b).
-    The owner's words come first. What the evidence still shapes is how:
+    The requirement comes first. What the evidence still shapes is how:
     optional, one click to skip, applied live, never blocking a file the
     person opened, and reachable again later.
 - **Skipping a tutorial cost nothing.** In NN/g's study of four mobile apps
@@ -116,7 +116,7 @@ web forms, consumer choice) carried over by judgment.
   Analogue, no outcome data. ez-md's own R-T1 compare columns already show
   one document in several palettes side by side.
 - No study was found comparing side-by-side previews with a single live
-  preview for settings choices. The side-by-side row is the owner's ask
+  preview for settings choices. The side-by-side row is a stated requirement
   (R-N1b); its benefit is untested.
 
 ## Setup through an AI agent
@@ -127,8 +127,8 @@ web forms, consumer choice) carried over by judgment.
   newer version asks the person questions instead of only scanning
   ([Medium](https://medium.com/@AdithyaGiridharan/claude-codes-init-command-is-getting-a-brain-transplant-e0c389ec0c6b);
   weak, unofficial). No study was found on completion or satisfaction for
-  agent-led configuration. The agent path is an untested idea and the
-  owner's (R12, R-N1); the copied prompt and the guide's interview are its
+  agent-led configuration. The agent path is an untested idea and a stated
+  requirement (R12, R-N1); the copied prompt and the guide's interview are its
   design.
 - Implication: the agent path must say in one line what happens next (paste
   the prompt into your agent; it asks a few questions; the app changes as
@@ -140,5 +140,5 @@ web forms, consumer choice) carried over by judgment.
 - Any measure of how many settings rows a person completes before leaving
   a setup page.
 - Evidence on marking an option "Not recommended" (R-N1b's wording for
-  Skip setup): taste and the owner's ask, not evidence. The default-effect
+  Skip setup): taste and a stated requirement, not evidence. The default-effect
   evidence suggests the label will nudge people toward setup.

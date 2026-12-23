@@ -190,7 +190,7 @@ impl Table {
     }
 
     /// The source lines for these cells, changing as little of `src` (the
-    /// table they were read from) as it can (drive test R16).
+    /// table they were read from) as it can.
     /// A lined-up source re-pads only when a width changed; any other keeps
     /// its unchanged rows as typed and writes changed ones plainly. The
     /// delimiter row keeps its style (`|---|` or `| --- |`).
@@ -385,7 +385,7 @@ mod tests {
         assert_eq!(parse(&t.write()).unwrap(), t);
     }
 
-    /// Drive test R16: editing one cell changes only its row, and the
+    /// Editing one cell changes only its row, and the
     /// delimiter row keeps its style; a lined-up table re-pads only when a
     /// column's width changes.
     #[test]

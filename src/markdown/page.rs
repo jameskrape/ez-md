@@ -278,7 +278,7 @@ mod tests {
     use super::*;
 
     /// A range ending inside a multi-byte character (Devanagari, CJK) widens
-    /// to whole lines without slicing mid-character (drive test AE-1).
+    /// to whole lines without slicing mid-character.
     #[test]
     fn lines_never_slice_inside_a_character() {
         let t = "\u{915}\u{93f}\u{947} \u{4e2d}\n\u{6587}";

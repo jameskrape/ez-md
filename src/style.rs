@@ -639,7 +639,7 @@ pub(crate) mod tests {
         );
     }
 
-    /// R-T2 (Impeccable, onboarding captures): a secondary button rests on
+    /// R-T2 (design review, onboarding captures): a secondary button rests on
     /// the panel's own fill, so the primary's lifted fill and edge stand out.
     #[test]
     fn a_secondary_button_rests_unlifted() {

@@ -122,7 +122,7 @@ Fonts are not the obstacle: `src/fonts.rs` registers named families, sizes are p
 
 | Part | Call | Why | Evidence |
 |---|---|---|---|
-| `--compare` columns, 2 or 3 candidates, pick, Esc, `compare-result.json` (R-T1, R-T1a, R-T1b) | **Keep** | Joint evaluation and the owner's ask | feature-evidence.md, Hsee 1996, Tohidi 2006 |
+| `--compare` columns, 2 or 3 candidates, pick, Esc, `compare-result.json` (R-T1, R-T1a, R-T1b) | **Keep** | Joint evaluation and a stated requirement | feature-evidence.md, Hsee 1996, Tohidi 2006 |
 | Candidate is a theme file or built-in name (`compare::resolve`) | **Change**: also accept a profile candidate (settings subset, R-G1 shape, with `name`) | Fonts differ per person | Wallace 2022 |
 | Any notice loading a candidate is exit 2 | **Keep** and extend to profile keys | The agent fixes it before the person sees it | R-T1a |
 | Pick sets `theme` in the active profile | **Keep the place, widen the content**: write the candidate's keys into the active profile (or base), record the old values | One file, same rule as in-app changes (R-G1); profiles stay agent-made (R-H2) | kitty layers a theme file; no outcome data |

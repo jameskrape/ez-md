@@ -1,8 +1,8 @@
 # Apple design: the intent, and the rules it gives ez-md
 
 What Apple's first-party design is for, and the checkable rules that follow for a small native
-Markdown editor on Windows. Gathered 2026-12-05 for the owner ("the intention in their design")
-and ruling R-O1.
+Markdown editor on Windows. Gathered 2026-12-05 for ruling R-O1, to find the intention behind
+Apple's design.
 
 How links were checked: HIG pages read through their `.md` exports, WWDC transcripts and Microsoft
 Learn pages fetched directly, DOIs resolved through Crossref. Most of this is guideline, not
@@ -48,7 +48,7 @@ without repeating them.
   Windows sets minimums of "14px Semibold, 12px Regular" and recommends "one font throughout your
   app's UI", Segoe UI Variable ([Microsoft](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography)). Guidelines.
 - So 13 px bar text is the Mac's own body size: the size is not the problem. The tell is the face:
-  ez-md draws its chrome in the serif reading font (R-C8; serif "Copy" in `docs/images/find.png`).
+  ez-md draws its chrome in the serif reading font (R-C8; serif "Copy" in `docs/images/find.webp`).
   Apple sets chrome in its system sans.
 
 ## Spacing and corners
@@ -135,7 +135,7 @@ without repeating them.
   ez-md does the same (R-Q22). The Windows convention, where the default follows the focused
   push button, is the analogue not followed.
 - macOS: "Avoid placing controls or critical information at the bottom of a window"
-  ([HIG Layout](https://developer.apple.com/design/human-interface-guidelines/layout)). The owner chose the bottom bar; it stays (R-L1).
+  ([HIG Layout](https://developer.apple.com/design/human-interface-guidelines/layout)). The bottom bar is a stated requirement; it stays (R-L1).
 
 ## Accessibility and sound
 
@@ -189,7 +189,7 @@ without repeating them.
 | Palette roles, contrast tests (R-J1, R-Q2) | Keep | Semantic colour |
 | Undo history, recovery files, context menu, sentence case | Keep | Agency, forgiveness, familiarity |
 | No sound | Keep | Restraint |
-| Bar at bottom, Undo/Redo words (R-M3) | Keep, conflict answered | Owner's words outrank HIG Layout and Undo (R-Q5, R-Q6) |
+| Bar at bottom, Undo/Redo words (R-M3) | Keep, conflict answered | The stated requirement outranks HIG Layout and Undo (R-Q5, R-Q6) |
 | Chrome in the serif reading font (R-C8) | Change, 1st | Familiarity: system sans for chrome |
 | `animations` never reads the OS; no OS text scale | Change, 2nd | Accessibility built in; the design promises "none when reduced motion is preferred" |
 | Radii 4, 5, 6, 8 mixed; find bar square at one corner | Change, 3rd | Concentric scale; square only where a panel touches its invoker |

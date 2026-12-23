@@ -55,7 +55,6 @@ Thumbs.db
 # Local agent rule files; never committed.
 CLAUDE.md
 AGENTS.md
-.impeccable/
 
 # Kept in the working clone, never published: image tooling, agent config
 # and test harnesses that drive the app's window.

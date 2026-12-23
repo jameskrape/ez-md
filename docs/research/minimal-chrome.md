@@ -21,7 +21,7 @@ stated each time.
 2. **Unlabelled icons cost the first session, then recover.** With icon-only buttons, performance
    "was much poorer in session 1 ... but improved in session 2 to the point where it approached"
    labelled buttons ([Wiedenbeck 1999](https://doi.org/10.1080/014492999119129)). The corner needs
-   help once, at first use; after that it can be as quiet as the owner wants.
+   help once, at first use; after that it can be as quiet as you like.
 3. **Things that stay put are found without looking.** Location memory is learned incidentally
    and broken by "moving or re-arranging items"
    ([Scarr, Cockburn and Gutwin 2013](https://doi.org/10.1561/1100000046)); a static menu was
@@ -129,7 +129,7 @@ measures something other than what SC 2.5.8 measures.
 
 | Item | Now | Verdict | Why |
 |---|---|---|---|
-| No title bar, no menu bar (req. 2) | Borderless, one 32 px bar | **Keep; owner's words** | Less clutter is backed for search; the rest is taste, and it is the owner's requirement |
+| No title bar, no menu bar (req. 2) | Borderless, one 32 px bar | **Keep; stated requirement** | Less clutter is backed for search; the rest is taste, and it is a stated requirement |
 | Minimise, maximise, close always visible in the bar (R-F2) | Yes | **Keep** | The frequent window actions are not hidden |
 | Copy as the word "Copy" in a fixed slot (R-K4) | Yes; "Copied" in a slot sized for it | **Keep** | Label beats icon at first use; nothing shifts |
 | The corner: two unlabelled triangles (req. 6) | Mode glyph has no letters; settings triangle has no mark | **Keep; help it once** | Icon-only costs the first session (Wiedenbeck); tooltip and the 900 ms mode name already help after a hover or click, but nothing points to the corner before that |
@@ -147,7 +147,7 @@ measures something other than what SC 2.5.8 measures.
 | Tabs always visible in the bar (req. 5) | Yes | **Keep** | Tabs are a primary navigation tool |
 | Tab overflow scrolls sideways with a fade (R-C4) | Scrolls; active tab brought into view | **Challenge (weak)** | Scrolling moves every tab and hides some; position memory prefers shrinking first. The fade is a good signifier that more exist |
 | Tabs share the bar with Copy, the flash, window controls and the corner | Tabs give way first (R-K4) | **Watch** | In a narrow window few tabs stay visible; a count or list of open tabs would restore reach (untested idea) |
-| Bar position is a setting; everything moves together (req. 4) | Bottom default | **Keep, labelled taste** | No evidence on bottom against top for a document window; the owner chose bottom |
+| Bar position is a setting; everything moves together (req. 4) | Bottom default | **Keep, labelled taste** | No evidence on bottom against top for a document window; bottom is the stated choice |
 | Controls keep their slots (R-F14, R-K4) | Yes | **Keep** | Stable locations |
 
 ## Where the evidence contradicts a current choice
@@ -163,9 +163,9 @@ measures something other than what SC 2.5.8 measures.
    yours"; Mackay 1991 says most will not. Not a fault in the app, a caution for defaults and for
    how the README frames it. The agent route is a new way round the barrier and is untested.
 
-The owner's words outrank these under R-L1 (precedence 1): no title bar, the bottom bar, the
+The stated requirements outrank these under R-L1 (precedence 1): no title bar, the bottom bar, the
 triangle corner and tabs in the bar stand. The points above are about size, first-run help and
-overflow inside those words.
+overflow inside those requirements.
 
 ## Recommendations
 
@@ -188,6 +188,6 @@ overflow inside those words.
    folder challenges a default, fix the default and keep the setting.
 6. Keep the popup's first level short and ordered by frequency; anything added goes to "More
    settings" unless it displaces something less used.
-7. In the README, say plainly that the chrome-less window is the owner's design position, and
+7. In the README, say plainly that the chrome-less window is a design position, and
    reserve "research-backed" for the parts that are: stable slots, labelled Copy, visible window
    controls, progressive disclosure.

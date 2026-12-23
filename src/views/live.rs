@@ -227,7 +227,7 @@ pub fn job(
         let mut hang_end = r.start;
         if live && starts_line {
             // A blank line is a gap, not a line, except above a heading
-            // (Impeccable S4).
+            // (design review S4).
             if bytes[r.start] == b'\n' && !s.code_block && bytes.get(r.start + 1) != Some(&b'#') {
                 f.line_height = Some(base * 0.9);
             }
@@ -503,7 +503,7 @@ mod tests {
         let j = built(t, Flavor::Live).job;
         let lh = |at: usize| sec(&j, at).format.line_height;
         // The blank line above a heading stays a full line; the one under it
-        // is a gap, so the heading binds to its text (Impeccable S4).
+        // is a gap, so the heading binds to its text (design review S4).
         assert_eq!(lh(t.find("\n\n## ").unwrap() + 1), Some(16.0 * 1.55));
         assert_eq!(lh(t.find("\n\nText").unwrap() + 1), Some(16.0 * 0.9));
         // Inside a fence a blank line is a code line.

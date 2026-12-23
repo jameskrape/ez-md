@@ -90,7 +90,7 @@ pub fn history(ctx: &egui::Context, id: Id, text: &str) -> (bool, bool) {
 
 /// The Redo points of `id`, newest last: for each Undo, the text it left and
 /// the state it undid. egui drops its own the moment the caret moves; these
-/// last until the text changes (drive tests E9, R10).
+/// last until the text changes.
 fn kept(ctx: &egui::Context, id: Id) -> Vec<(String, State)> {
     ctx.data(|d| d.get_temp(id.with("redo-kept")))
         .unwrap_or_default()
@@ -145,7 +145,7 @@ pub fn step(ctx: &egui::Context, id: Id, text: &mut String, redo: bool) -> bool 
     };
     // The stored caret is where it sat when the point was recorded, which
     // may be lines away: keep it only when it touches the change (a format
-    // command's selection), else show the change (drive test E21).
+    // command's selection), else show the change.
     let (from, to) = changed(text, &t);
     let [a, b] = range.sorted_cursors();
     let range = if a.index.0 <= to && b.index.0 >= from {
@@ -1106,7 +1106,7 @@ mod tests {
         assert_eq!(text, "alpha beta gamma");
     }
 
-    /// Drive test E21: an undo puts the caret where the undone change was,
+    /// An undo puts the caret where the undone change was,
     /// not where it sat when the older point was recorded; a redo puts it
     /// after the redone change.
     #[test]

@@ -1024,7 +1024,7 @@ fn format_button(
     keep(ui.ctx(), "bar", Some(rect));
     let at_bottom = settings.bar_position == BarPosition::Bottom;
     let frame = popover_frame(ui.style(), at_bottom);
-    // Between the bar and the window's far edge (drive test E8).
+    // Between the bar and the window's far edge.
     let screen = ui.ctx().content_rect();
     let room = if at_bottom {
         resp.rect.top() - screen.top()
@@ -1962,7 +1962,7 @@ mod tests {
         assert_eq!([r.nw, r.ne, r.sw, r.se], [0, 0, p, p]);
     }
 
-    /// Drive test E8: in a short window the Format popover fits between the
+    /// In a short window the Format popover fits between the
     /// window's edge and the bar (it scrolls), so every row can be reached.
     #[test]
     fn the_format_popover_fits_a_short_window() {
@@ -2104,6 +2104,7 @@ mod tests {
 
     /// R-Q13: the chevron's menu lists every tab in bar order, checks the
     /// active one and marks the unsaved ones; picking one switches to it.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn the_tab_menu_checks_the_active_tab_and_marks_unsaved() {
         let s = Settings::default();
@@ -2165,6 +2166,7 @@ mod tests {
     /// Gate on R-Q13: a tab list taller than its room shows its scroll bar,
     /// as the settings popup and the Format menu do, so rows hidden above
     /// or below the active one are announced.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn an_overflowing_tab_list_shows_its_scroll_bar() {
         let s = Settings::default();

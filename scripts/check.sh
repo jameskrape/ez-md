@@ -3,8 +3,8 @@
 #
 #   scripts/check.sh            every check, then this repo's own tests (hook point at the end)
 #   scripts/check.sh --fast     every check except this repo's own tests (run it for a quick check)
-#   scripts/check.sh --staged   em dash, tracked-path and public-safety scans of staged
-#                               changes only (the pre-commit hook)
+#   scripts/check.sh --staged   em dash, tracked-path, public-safety, internal-notes, media
+#                               and release scans of staged changes only (the pre-commit hook)
 #   scripts/check.sh --history  public-safety scan of every commit on every branch; run it
 #                               before a repository goes public (needs a full clone)
 #
@@ -44,6 +44,24 @@ SAFETY_RULES=(
   'Anthropic API key|sk-ant-[A-Za-z0-9_-]{20,}'
   'Slack token|xox[baprs]-[A-Za-z0-9-]{10,}'
 )
+# Public text says why, not who asked for it: "name|extended regex", case-insensitive.
+# Not in SAFETY_RULES, so old commits are not failed forever. The bracketed letters keep
+# this file from matching itself. Names too private to publish even here go one
+# "name|regex" per line in NARRATION_LOCAL (untracked; lines starting with # are comments).
+NARRATION_LOCAL=scripts/narration.local.txt
+NARRATION_RULES=(
+  'owner narration; state the reason instead|(^|[^a-z])(the own[e]r([^a-z]|$)|\(own[e]r,|own[e]r, 20[0-9]{2}-[0-9]{2}|own[e]r[[:space:]]*:|own[e]r (asked|wants|wanted|said|requested|prefers)|per (the )?own[e]r([^a-z]|$))'
+  'internal process wording; keep it in the private notes|driv[e] test'
+)
+# Rule codes and review or round numbers are fine in code comments, not in public docs
+# (README.md, SECURITY.md and every docs page outside docs/research).
+DOCS_CODE_RE='(^|[^A-Za-z])R-[A-Z][0-9]'
+DOCS_ROUND_RE='(^|[^a-z])(review|round) [0-9]'
+MEDIA_MAX_BYTES=$((2 * 1024 * 1024))
+WORKFLOW_DIR=.github/workflows
+# Workflow lines that publish or edit a release outside "gh release create --draft".
+RELEASE_PUBLISH_RE='--draft=false|draft["'"'"']?[[:space:]]*[=:][[:space:]]*["'"'"']?false|gh release edit|gh api.*releases|action-gh-release|create-release'
+RELEASE_ASSET_RE='^ez-md-([0-9.]+|<version>)-windows-(x64|arm64)\.zip$'
 # Documentation placeholders and hosted CI homes that look like machine paths but are not.
 PLACEHOLDER_PATHS='/(home|Users)/(runner|user|username|you|yourname|your-name|me|example|USER|USERNAME)/'
 
@@ -94,6 +112,11 @@ load_rules() {
       RULE_ICASE+=(1)
     done < "$list"
   done
+  [ -f "$NARRATION_LOCAL" ] || return 0
+  while IFS= read -r entry || [ -n "$entry" ]; do
+    entry="${entry%$'\r'}"
+    case "$entry" in ''|'#'*) continue ;; *'|'*) NARRATION_RULES+=("$entry") ;; esac
+  done < "$NARRATION_LOCAL"
 }
 
 # keep_hit <regex> <icase> <line>: false when the line is exempt (allow marker) or only
@@ -152,7 +175,7 @@ set_scope() {
     while IFS= read -r -d '' f; do SCAN_FILES+=("$f"); done < <(git ls-files -z)
     SCAN_PATHS=(.)
   fi
-  SCAN_PATHS+=(":(exclude)$BLOCKLIST" ":(exclude)$LOCAL_BLOCKLIST")
+  SCAN_PATHS+=(":(exclude)$BLOCKLIST" ":(exclude)$LOCAL_BLOCKLIST" ":(exclude)$NARRATION_LOCAL")
 }
 
 # ---- Checks ---------------------------------------------------------------------------
@@ -185,7 +208,7 @@ check_readme() {
     echo "  README.md:$n: internal-only content; keep it out of the README"
     bad=1
   done < <(grep -niE "$README_INTERNAL_RE" README.md)
-  # Local images: markdown ![alt](path "title"), <img src="path">, and [ref]: path.
+  # Local images: markdown ![alt](path "title"), <img src="path">, <source srcset="path">, and [ref]: path.
   while IFS= read -r ref; do
     ref="${ref#<}"; ref="${ref%>}"
     case "$ref" in ''|http://*|https://*|//*|data:*|mailto:*|'#'*) continue ;; esac
@@ -197,6 +220,7 @@ check_readme() {
   done < <(
     grep -oE '!\[[^]]*\]\([^)]+\)' README.md | sed -E 's/^!\[[^]]*\]\(//; s/\)$//; s/[[:space:]].*$//'
     grep -oiE '<img[^>]*src=("[^"]*"|'"'"'[^'"'"']*'"'"')' README.md | sed -E 's/.*src=["'"'"']//; s/["'"'"']$//'
+    grep -oiE 'srcset="[^"]*"' README.md | sed -E 's/^srcset="//; s/"$//' | tr ',' '\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]].*$//'
     grep -oiE '^\[[^]]+\]:[[:space:]]*[^[:space:]]+\.(png|jpe?g|gif|svg|webp)' README.md | sed -E 's/^\[[^]]+\]:[[:space:]]*//'
   )
   if [ -f docs/INTERNAL.md ] && ! head -1 docs/INTERNAL.md | grep -q '^<!-- INTERNAL-ONLY:'; then
@@ -221,6 +245,111 @@ check_safety() {
     [ "$rc" -eq 1 ] && hint=1
   done
   [ "$hint" -eq 0 ] || echo "  a hit that is truly public: reword it, or add the marker '$ALLOW_MARKER' to that line"
+  return "$bad"
+}
+
+check_narration() {
+  local e f bad=0
+  if [ "$MODE" = staged ] && [ "${#SCAN_FILES[@]}" -eq 0 ]; then return 0; fi
+  for e in "${NARRATION_RULES[@]}"; do grep_hits "${e%%|*}" -E 1 "${e#*|}" || bad=1; done
+  # grep_hits reads SCAN_PATHS; narrow it to the public docs pages for the docs-only rules.
+  local -a SCAN_PATHS=() pages=() readme=()
+  for f in ${SCAN_FILES[@]+"${SCAN_FILES[@]}"}; do
+    case "$f" in
+      README.md) readme=(":(literal)$f") ;;
+      docs/research/*) ;;
+      SECURITY.md|docs/*.[mM][dD]) pages+=(":(literal)$f") ;;
+    esac
+  done
+  SCAN_PATHS=(${readme[@]+"${readme[@]}"} ${pages[@]+"${pages[@]}"})
+  [ "${#SCAN_PATHS[@]}" -gt 0 ] || return "$bad"
+  grep_hits "rule code in public docs; keep codes in code comments" -E 0 "$DOCS_CODE_RE" || bad=1
+  grep_hits "review or round number in public docs" -E 1 "$DOCS_ROUND_RE" || bad=1
+  # README.md has its own check; the docs pages get the same internal-content rule.
+  [ "${#pages[@]}" -gt 0 ] || return "$bad"
+  SCAN_PATHS=("${pages[@]}")
+  grep_hits "internal-only content in public docs" -E 1 "$README_INTERNAL_RE" || bad=1
+  return "$bad"
+}
+
+check_media() {
+  local f size bad=0
+  local -a SCAN_PATHS=()
+  for f in ${SCAN_FILES[@]+"${SCAN_FILES[@]}"}; do
+    case "$f" in docs/images/*|assets/*) SCAN_PATHS+=(":(literal)$f") ;; esac
+    case "${f,,}" in docs/*.mp4|docs/*.mov|docs/*.webm)
+      echo "  $f: video under docs/; attach it to a release or host it elsewhere"; bad=1 ;; esac
+  done
+  if [ "${#SCAN_PATHS[@]}" -gt 0 ]; then
+    # Sizes come from the index: what the commit holds.
+    while IFS=' ' read -r size f; do
+      [ -n "$f" ] || continue
+      if [ "$size" -gt "$MEDIA_MAX_BYTES" ] 2> /dev/null; then
+        echo "  $f: larger than 2 MB; shrink it"; bad=1
+      fi
+    done < <(git ls-files -s -- "${SCAN_PATHS[@]}" | sed -E 's/^[0-7]+ ([0-9a-f]+) [0-9]+\t/\1 /' |
+      git cat-file --batch-check='%(objectsize) %(rest)')
+  fi
+  SCAN_PATHS=()
+  for f in ${SCAN_FILES[@]+"${SCAN_FILES[@]}"}; do
+    [ "${f##*/}" = .gitattributes ] && SCAN_PATHS+=(":(literal)$f")
+  done
+  if [ "${#SCAN_PATHS[@]}" -gt 0 ]; then
+    grep_hits "Git LFS; keep media small and in git" -F 0 "filter=lfs" || bad=1
+  fi
+  return "$bad"
+}
+
+# Releases are created as drafts and published by hand; the README names real assets.
+check_release() {
+  local bad=0 n name f line
+  # shortcut: one line at a time, so a create whose --draft sits on a continuation line
+  # fails too; join continued lines if a workflow ever needs one.
+  for f in "$WORKFLOW_DIR"/*.yml "$WORKFLOW_DIR"/*.yaml; do
+    [ -f "$f" ] || continue
+    n=0
+    while IFS= read -r line || [ -n "$line" ]; do
+      n=$((n + 1))
+      if [[ $line =~ gh\ release\ create && ! $line =~ --draft([^=]|$) ]] || [[ $line =~ $RELEASE_PUBLISH_RE ]]; then
+        echo "  $f:$n: a release must stay a draft until published by hand"; bad=1
+      fi
+    done < "$f"
+  done
+  if [ -f README.md ]; then
+    while IFS=: read -r n name; do
+      [[ $name =~ $RELEASE_ASSET_RE ]] && continue
+      echo "  README.md:$n: release asset name is not ez-md-<version>-windows-(x64|arm64).zip"; bad=1
+    done < <(grep -noE 'ez-md-[A-Za-z0-9.<>_-]*\.zip' README.md)
+  fi
+  return "$bad"
+}
+
+# Messages of commits not yet pushed go through the narration rules. pre-push sets
+# PUSH_REVS to one rev-list range per pushed ref (empty for a push of deletions only);
+# without it (manual and CI runs) HEAD is compared with its upstream or origin/main.
+check_messages() {
+  local base c e re msg="" line range bad=0
+  if [ -n "${PUSH_REVS+set}" ]; then
+    while IFS= read -r range; do
+      [ -n "$range" ] || continue
+      # shellcheck disable=SC2086 # a range is several rev-list words
+      msg+="$(git rev-list $range)"$'\n' || { echo "  git rev-list failed; the scan did not run"; return 1; }
+    done <<< "$PUSH_REVS"
+  else
+    base="$(git rev-parse -q --verify '@{u}' 2> /dev/null)" ||
+      base="$(git rev-parse -q --verify origin/main 2> /dev/null)" ||
+      { echo "  no upstream and no origin/main; nothing to scan"; return 0; }
+    msg="$(git rev-list "$base..HEAD")" || { echo "  git rev-list failed; the scan did not run"; return 1; }
+  fi
+  for c in $msg; do
+    for e in "${NARRATION_RULES[@]}"; do
+      re="${e#*|}"
+      while IFS= read -r line; do
+        keep_hit "$re" 1 "$line" || continue
+        echo "  commit message ${c:0:10}: ${e%%|*}"; bad=1; break
+      done < <(git log -1 --format=%B "$c" | grep -iE -e "$re")
+    done
+  done
   return "$bad"
 }
 
@@ -271,6 +400,10 @@ main() {
     check "no agent or planning state tracked" check_forbidden_paths
     [ "$MODE" = staged ] || check "README is public-ready" check_readme
     check "public-safety scan" check_safety
+    check "no internal notes in tracked text" check_narration
+    check "public media is small and in git" check_media
+    check "releases stay drafts" check_release
+    [ "$MODE" = staged ] || check "no internal notes in commit messages" check_messages
     if [ "$MODE" = full ]; then
       before=${#NAMES[@]}
       repo_tests
@@ -294,6 +427,7 @@ main() {
 #   check "go tests" go test ./...
 # ======================================================================================
 repo_tests() {
+  check "gate self-test" bash scripts/check.test.sh
   if [ ! -f Cargo.toml ]; then return 0; fi
   check "cargo fmt" cargo fmt --all -- --check
   check "cargo clippy" cargo clippy --all-targets --locked -- -D warnings

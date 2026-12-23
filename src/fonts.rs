@@ -1193,7 +1193,7 @@ mod tests {
         assert_eq!(old_style_figures(b"not a font", 0), None);
     }
 
-    /// Drive test NEW-1: a script the chosen fonts lack draws from a system
+    /// A script the chosen fonts lack draws from a system
     /// face that has it, in the reading, code and interface families, not as
     /// a box. A script whose face this machine lacks is skipped.
     #[test]

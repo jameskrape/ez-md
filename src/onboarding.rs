@@ -802,7 +802,7 @@ fn choice(
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
     let cr = style::control(ui.visuals());
     let p = ui.painter();
-    // The two ways in read as targets at rest; Skip only on hover (Impeccable).
+    // The two ways in read as targets at rest; Skip only on hover (design review).
     let t = match (resp.hovered() || resp.has_focus(), strong) {
         (true, _) => 0.08,
         (false, true) => 0.04,

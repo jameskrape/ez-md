@@ -240,7 +240,7 @@ pub struct Settings {
     /// Spaces Tab inserts outside a list (R-K1d).
     pub tab_width: u32,
     pub word_wrap: bool,
-    /// Numbers each source line in Source and Live (owner, 2026-12-07).
+    /// Numbers each source line in Source and Live; off by default.
     pub line_numbers: bool,
     /// Middle-click autoscroll (R-M5).
     pub autoscroll: bool,
@@ -388,7 +388,7 @@ pub fn resolve_state_dir(
 /// `explicit` (`EZ_MD_CONFIG_DIR`) when set, so tests and scripts never touch the
 /// real one; else `%APPDATA%\ez-md` on Windows, `$XDG_CONFIG_HOME/ez-md` or
 /// `~/.config/ez-md` elsewhere. A background run (R-E9) without `explicit` gets a
-/// fresh folder under the temp dir, never the owner's (review 04 S1).
+/// fresh folder under the temp dir, never the user's (review 04 S1).
 pub fn resolve_config_dir(explicit: Option<PathBuf>, background: bool) -> Option<PathBuf> {
     if let Some(d) = explicit {
         return Some(d);
@@ -542,7 +542,7 @@ impl Settings {
 mod tests {
     use super::*;
 
-    /// Drive test NEW-9: a value the app cannot use stays in settings.json as
+    /// A value the app cannot use stays in settings.json as
     /// typed when the app saves, and the notice says so; a value set in the
     /// app replaces it.
     #[test]
@@ -596,7 +596,7 @@ mod tests {
     }
 
     /// R-Q3: Read is the default mode once its formatting surface has landed
-    /// and passed Impeccable (2026-12-07); a saved choice is never changed.
+    /// and passed design review; a saved choice is never changed.
     #[test]
     fn read_is_the_default_mode() {
         assert_eq!(Settings::default().default_mode, Mode::Read);

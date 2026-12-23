@@ -828,8 +828,7 @@ fn code_block(text: &str, p: &page::Page, a: usize, b: usize) -> Option<(String,
     eds.push((r.end, 0, tail));
     let (t, na, nb) = apply(text, eds, a, b);
     if a == b {
-        // A caret stays one, inside the block, never past its closing fence
-        // (drive test E2).
+        // A caret stays one, inside the block, never past its closing fence.
         let c = a + pre.len() + fence.len() + 1;
         return Some((t, c, c));
     }
@@ -1114,7 +1113,7 @@ mod tests {
         assert_eq!(blk("> |a\n", Block::Quote).unwrap(), "a\n");
         assert_eq!(blk("- |a\n", Block::Quote).unwrap(), "> - a\n");
         assert_eq!(blk("|x\n", Block::Code).unwrap(), "```\nx\n```\n");
-        // Drive test E2: a caret stays a caret, inside the new block.
+        // A caret stays a caret, inside the new block.
         for (doc, at, want) in [
             ("x", 1, ("```\nx\n```\n", 5)),
             ("x\n", 0, ("```\nx\n```\n", 4)),

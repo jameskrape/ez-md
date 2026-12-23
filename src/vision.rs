@@ -255,7 +255,7 @@ pub fn apca(text: Color32, bg: Color32) -> f32 {
 mod tests {
     use super::*;
 
-    /// Drive test AE-18: a finding never prints a figure at or over its
+    /// A finding never prints a figure at or over its
     /// limit ("10 ... under 10"): selections a little nearer the page each
     /// step, every printed distance under 10.
     #[test]

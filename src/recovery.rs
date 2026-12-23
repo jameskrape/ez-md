@@ -562,7 +562,7 @@ mod tests {
         assert!(!auto.take_failure(), "told again while still failing");
     }
 
-    /// Review 04 S14: the recovery folder is its owner's alone.
+    /// Review 04 S14: the recovery folder is the current user's alone.
     #[cfg(unix)]
     #[test]
     fn the_recovery_folder_is_private() {

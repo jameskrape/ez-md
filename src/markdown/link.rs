@@ -74,7 +74,7 @@ fn angled(url: &str) -> bool {
 
 fn dest(url: &str) -> String {
     if angled(url) {
-        // Inside `<...>` an angle bracket must be escaped (drive test E12).
+        // Inside `<...>` an angle bracket must be escaped.
         let url = url
             .replace('\\', "\\\\")
             .replace('<', "\\<")
@@ -189,7 +189,7 @@ mod tests {
         assert_eq!(s("a b", 0, 1, "my file.md"), "[a](<my file.md>) b");
         assert_eq!(s("a b", 0, 1, "x(y"), "[a](<x(y>) b");
         assert_eq!(s("a b", 0, 1, "w(1)"), "[a](w(1)) b");
-        // Drive test E12: angle brackets inside the angle form are escaped,
+        // Angle brackets inside the angle form are escaped,
         // so the link still parses with the address as typed.
         let t = s("a b", 0, 1, "https://x/a)b<c>");
         assert_eq!(t, "[a](<https://x/a)b\\<c\\>>) b");

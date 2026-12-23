@@ -54,7 +54,7 @@ pub fn editor(
             }
             // Tab never moves focus out (R-K1d). A `request_focus` (a format
             // command) resets egui's Tab lock until the editor draws again,
-            // so egui may already have planned the move (drive test E3).
+            // so egui may already have planned the move.
             let tab = ui.input(|i| {
                 i.events.iter().any(|e| {
                 matches!(e, egui::Event::Key { key: egui::Key::Tab, pressed: true, modifiers, .. }
@@ -64,7 +64,7 @@ pub fn editor(
             if tab {
                 ui.memory_mut(|m| m.move_focus(egui::FocusDirection::None));
             }
-            // Undo and Redo step over caret moves (drive tests E9, R10).
+            // Undo and Redo step over caret moves.
             let redo = ui.input_mut(|i| {
                 use egui::{Key, Modifiers};
                 if i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z)
@@ -112,7 +112,7 @@ pub fn editor(
         Some(l) if wrap => edit = edit.layouter(l),
         None if wrap => {}
         // egui caps the wrap width at the column: with wrap off a line runs
-        // on and the view scrolls sideways (R10, drive test E7).
+        // on and the view scrolls sideways (R10).
         l => {
             let inner = l.unwrap_or(&mut plain);
             endless =
@@ -428,7 +428,7 @@ fn block_keys(ui: &mut egui::Ui, doc: &mut Document, id: egui::Id, tab: u32, hid
     });
     let Some((key, mods)) = key else { return };
     let mode = super::shown_mode(doc);
-    // Source continues a list on Enter as Live does (drive test E11).
+    // Source continues a list on Enter as Live does.
     if mode == Mode::Source && !matches!(key, Key::Tab | Key::Enter) {
         return;
     }

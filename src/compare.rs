@@ -1647,7 +1647,7 @@ mod tests {
     #[test]
     fn a_click_focuses_a_column_and_a_second_click_keeps_it() {
         // The window is never raised, so the first click may only bring it
-        // forward: it must not commit a theme (Impeccable review, R-T1a).
+        // forward: it must not commit a theme (design review, R-T1a).
         let mut f = 0;
         assert_eq!(click(2, &mut f), None);
         assert_eq!(f, 2);

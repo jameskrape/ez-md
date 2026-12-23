@@ -445,7 +445,7 @@ mod tests {
         assert_eq!(hx(DRACULA.syntax.heading), "\"#BD93F9\"");
     }
 
-    /// R-O1 rules 4 and 6 (Impeccable, R-K1g (8), R-T2): floating layers
+    /// R-O1 rules 4 and 6 (design review, R-K1g (8), R-T2): floating layers
     /// carry a 1 px outline, the one panel shadow and the panel radius.
     #[test]
     fn floating_layers_have_an_edge_a_shadow_and_8px_corners() {

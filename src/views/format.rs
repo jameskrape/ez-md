@@ -43,7 +43,7 @@ fn byte(text: &str, ch: usize) -> usize {
 
 /// Puts what [`run`] said where it belongs: a confirmation in the bar's
 /// slot, a refusal as a failure that stays until dismissed and is drawn out
-/// of the accent (R-O1 rules 7 and 11, drive test E14).
+/// of the accent (R-O1 rules 7 and 11).
 pub fn say(ctx: &egui::Context, toast: &mut crate::toast::Toast, said: Said) {
     match said {
         Ok(Some(words)) => crate::corner::flash(ctx, words),
@@ -448,7 +448,7 @@ pub fn with_room<R>(ctx: &egui::Context, room: f32, show: impl FnOnce() -> R) ->
 }
 
 /// A menu's rows in a scroll area no taller than `room`, so every row can be
-/// reached in a short window (drive tests E8, AE-5).
+/// reached in a short window.
 pub fn fit<R>(ui: &mut egui::Ui, room: f32, rows: impl FnOnce(&mut egui::Ui) -> R) -> R {
     // The bar takes its own room when it shows, never the chords' column;
     // the settings popup's quiet bar, not one in the ink colour (a11y R3-7).
@@ -618,8 +618,7 @@ pub fn pending_tint(pal: &crate::theme::Palette) -> egui::Color32 {
     pal.selection.0.gamma_multiply(0.35)
 }
 
-/// The file a local link names beside `doc`, when it is there (drive test
-/// R14).
+/// The file a local link names beside `doc`, when it is there.
 pub(crate) fn local_target(doc: &Document, url: &str) -> Option<std::path::PathBuf> {
     let p = beside(doc.path.as_deref()?.parent()?, url)?;
     p.is_file().then_some(p)
@@ -674,7 +673,7 @@ pub fn link_ui(
     let hidden = hides_markers(doc, env.settings.read_markers);
     let now = ui.input(|i| i.time);
     // A still hover on a link in Read brings its card (about 600 ms); never
-    // while a menu is open, which it would cover (drive tests AE-4, R13).
+    // while a menu is open, which it would cover.
     let hover_key = Id::unique("link-hover");
     let menu = egui::Popup::is_any_open(&ctx);
     let over = out
@@ -929,7 +928,7 @@ pub fn bubble_rect(ctx: &egui::Context) -> Option<egui::Rect> {
 
 /// Where a bubble label goes so its baseline sits 19 px below the top of its
 /// 28 px button, centred across: every label shares one baseline whatever
-/// its font (Impeccable, R-K1g (8)).
+/// its font (design review, R-K1g (8)).
 fn on_baseline(r: egui::Rect, g: &egui::Galley) -> egui::Pos2 {
     let base = g.rows.first().map_or(g.size().y, |row| {
         row.pos.y + row.row.glyphs.first().map_or(row.height(), |c| c.pos.y)

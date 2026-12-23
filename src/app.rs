@@ -284,7 +284,7 @@ impl EzApp {
         if !compare.is_empty() {
             app.start_compare(ctx, &compare, false);
         }
-        // Capture runs set popup state without real input (owner, 2026-12-05):
+        // Capture runs set popup state without real input, so captures need no desktop:
         // EZ_MD_CAPTURE_UI is "settings", "find:<query>", "format",
         // "bubble:<from>,<to>" (chars), "link:<from>,<to>" (bytes; the Ctrl+K
         // field), "image:<byte>" (the image card of the line starting there)
@@ -1299,7 +1299,7 @@ impl eframe::App for EzApp {
             crate::os::hide_from_switcher();
         }
         self.handle_drops(&ctx);
-        // A local link's Open, last frame: the file opens in a tab (drive test R14).
+        // A local link's Open, last frame: the file opens in a tab.
         if let Some(p) = crate::views::format::take_open_request(&ctx) {
             self.open(&ctx, &p);
         }
@@ -1605,7 +1605,7 @@ fn window_state(
 }
 
 /// What a handoff sends to bring the window forward (R-F8): nothing in
-/// background mode, so test runs never take the owner's focus (R-E9).
+/// background mode, so test runs never take the user's focus (R-E9).
 fn forward_commands(background: bool) -> Vec<ViewportCommand> {
     if background {
         return Vec::new();
@@ -2600,7 +2600,7 @@ mod tests {
         app
     }
 
-    /// Drive test E3 (with E2): after Ctrl+Shift+K, Tab and Tab stay in the
+    /// After Ctrl+Shift+K, Tab and Tab stay in the
     /// editor (R-K1d) and the next letter is typed into the new block.
     #[test]
     fn tab_after_a_format_chord_stays_in_the_editor() {
@@ -2627,7 +2627,7 @@ mod tests {
         assert_eq!(app.tabs.docs[0].text, "```\nx        y\n```\n");
     }
 
-    /// Drive test E14: a format the place refuses says why as a failure (it
+    /// A format the place refuses says why as a failure (it
     /// stays, out of the accent, R-O1 rules 7 and 11), not as a flash.
     #[test]
     fn a_refused_format_says_why_as_a_failure() {

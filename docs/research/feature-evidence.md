@@ -89,13 +89,13 @@ find must be reachable without knowing the shortcut; it is, from the bar.
 
 ## Copy as Markdown
 
-**Strength: none found. An untested idea that follows the owner's workflow.**
+**Strength: none found. An untested idea that follows the author's workflow.**
 
 No study measures copying a document's source. The nearest fact is popularity: the 2024 Stack
 Overflow survey summary says "Rust and Markdown remain most admired"
 ([Stack Overflow blog](https://stackoverflow.blog/2025/01/01/developers-want-more-more-more-the-2024-results-from-stack-overflow-s-annual-developer-survey/);
 no figure was retrievable). That shows people like the format, not that a copy control saves
-time. Keep it because the owner asked for it (R-K4), and do not describe it as evidence-based.
+time. Keep it because it is a stated requirement (R-K4), and do not describe it as evidence-based.
 
 ## Auto-recovery and atomic save
 
@@ -225,7 +225,7 @@ also show accessibility facts that cannot be judged by eye, such as the colour v
   ([Czerwinski, Horvitz and Wilhite, CHI 2004](https://doi.org/10.1145/985692.985715)). That
   shows task switching is real, not that a settings profile eases it.
 
-Keep profiles as the owner's feature (R-G1). Their best evidenced use is accessibility: a
+Keep profiles as a requested feature (R-G1). Their best evidenced use is accessibility: a
 ready-made wide-spacing profile lets a reader try a bundle of changes at once and drop it at
 once, which a list of separate settings does not.
 
@@ -322,7 +322,7 @@ protanopia, and blue does not.
 5. **Test the save path under interruption.** One test that kills a save part way and checks the
    original is intact. Supported by Pillai 2014.
 6. **Do not claim evidence for** copy as Markdown, live reload, profiles for kinds of work, or
-   binary size. They are the owner's choices and taste, and the brief says so.
+   binary size. They are design choices and taste, and the brief says so.
 
 ## What I could not verify
 

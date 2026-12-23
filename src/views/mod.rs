@@ -288,7 +288,7 @@ fn show_doc(ui: &mut egui::Ui, doc: &mut Document, env: &mut Env, cut: Option<&s
         .show(ui, |ui| {
             origin = ui.cursor().top();
             let edge = env.settings.layout.edge_inset;
-            // Line numbers take a gutter on the left (owner, 2026-12-07).
+            // Line numbers take a gutter on the left, so text never moves under them.
             let gutter = match mode {
                 Mode::Source | Mode::Live if env.settings.line_numbers => {
                     gutter_width(ui, &doc.text, env.settings.base_size)
@@ -322,7 +322,7 @@ fn show_doc(ui: &mut egui::Ui, doc: &mut Document, env: &mut Env, cut: Option<&s
                     let right = area.left() + edge + gutter + (full - width) / 2.0 + width;
                     ui.add_space(top_space(right, area, env.settings.layout.top_padding));
                     // Read's own room above the first line, so a switch does
-                    // not move it (Impeccable P1).
+                    // not move it (design review P1).
                     if mode != Mode::Read || read::editable(doc) {
                         ui.add_space(env.settings.base_size * env.settings.typography.top_space);
                     }
@@ -885,7 +885,7 @@ mod seat_tests {
     use crate::settings::ReadingFace;
     use eframe::egui::{self, text::LayoutJob, text::TextFormat};
 
-    /// Impeccable review: inline code sits on the body's baseline in either
+    /// Design review: inline code sits on the body's baseline in either
     /// face, without making the row taller.
     #[test]
     fn inline_code_shares_the_body_baseline() {

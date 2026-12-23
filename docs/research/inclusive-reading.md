@@ -249,7 +249,7 @@ simulation and every theme, because they differ from the page in lightness, not 
 - The real failures are the ones with no second cue: Paper's selection highlight, and red error
   text on the bar. Both are fixable by lightness: darken the selection, and make danger differ
   from its surface in lightness enough to hold 4.5:1 for all three types.
-- The owner's guess that colour options make this moot is half right. Anyone can fix a palette,
+- The idea that colour options make this moot is half right. Anyone can fix a palette,
   but nobody can see their own collisions. The useful feature is a check, not a theme.
 
 ## Low vision and zoom
@@ -319,7 +319,7 @@ simulation and every theme, because they differ from the page in lightness, not 
 
 ## Recommendations
 
-Precedence follows R-L1: the owner's words, then reading performance and accessibility, then
+Precedence follows R-L1: the stated requirements, then reading performance and accessibility, then
 comfort, then visual detail. Strength of the evidence is given for each.
 
 ### Settings to add
