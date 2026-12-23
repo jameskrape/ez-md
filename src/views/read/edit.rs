@@ -365,9 +365,15 @@ fn job(
                 run.0 += 1;
             } else {
                 let (k, more) = blank_run(text, ls);
-                let g = prev_heading.map_or(0.0, |prev| {
-                    gap(prev, next_heading(text, le, page), b, scale, t)
-                });
+                // Between two items of one list the blank line is no break:
+                // plain Read draws them one item gap apart.
+                let g = if joins_items(text, ls, page) {
+                    0.0
+                } else {
+                    prev_heading.map_or(0.0, |prev| {
+                        gap(prev, next_heading(text, le, page), b, scale, t)
+                    })
+                };
                 run = (0, k, more, g);
             }
             // A run's first and last lines are Read's gap; any between, and a
@@ -640,6 +646,29 @@ fn blank_run(text: &str, from: usize) -> (usize, bool) {
         n += 1;
     }
     (n, false)
+}
+
+/// Whether the blank line at `from` lies between two items of one list:
+/// the next non-blank line starts an item of a list that holds `from` too.
+fn joins_items(text: &str, from: usize, page: &Page) -> bool {
+    let (n, more) = blank_run(text, from);
+    if !more {
+        return false;
+    }
+    let next = text[from..]
+        .split_inclusive('\n')
+        .take(n)
+        .map(str::len)
+        .sum::<usize>()
+        + from;
+    let first = next + text[next..].len() - text[next..].trim_start_matches([' ', '\t', '>']).len();
+    page.containers
+        .iter()
+        .any(|(_, c)| matches!(c, Container::Item { marker, .. } if marker.start == first))
+        && page
+            .lists
+            .iter()
+            .any(|(r, _)| r.contains(&from) && r.contains(&first))
 }
 
 /// The heading level of the first non-blank line at or after `from`.

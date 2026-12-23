@@ -6884,3 +6884,30 @@ fn find_scrolls_only_to_a_match_out_of_view() {
         );
     }
 }
+
+/// A blank line between two items of one list keeps them one list in
+/// editable Read: the next item sits where it would without the blank line,
+/// as plain Read draws it, and not a list break below.
+#[test]
+fn a_blank_line_between_items_does_not_split_the_list_in_read() {
+    let y = |text: &str, at: &str| {
+        let mut w = Win::new();
+        let mut doc = Document::new_untitled(Mode::Read);
+        doc.text = text.into();
+        for _ in 0..3 {
+            w.run(&mut doc, vec![]);
+        }
+        let g = super::read::edit::last_galley(&w.ctx, doc.id).unwrap();
+        let c = text[..text.find(at).unwrap()].chars().count();
+        g.pos_from_cursor(egui::text::CCursor::new(c)).top()
+    };
+    let tight = "- aa\n- bb\n  - cc\n  - dd\n- ee\n\n1. ff\n";
+    let loose = "- aa\n- bb\n  - cc\n  - dd\n\n- ee\n\n1. ff\n";
+    assert_eq!(
+        y(loose, "ee"),
+        y(tight, "ee"),
+        "the blank line split the list"
+    );
+    // A real break between two lists keeps its gap.
+    assert!(y(tight, "ff") - y(tight, "ee") > y(tight, "ee") - y(tight, "dd"));
+}
