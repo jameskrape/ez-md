@@ -1688,6 +1688,7 @@ fn open_cell_at(
 /// (round 17 B1).
 fn fresh_field(ctx: &egui::Context) {
     ctx.data_mut(|d| d.remove::<egui::text_edit::TextEditState>(cell_id().with("field")));
+    ctx.data_mut(|d| d.remove::<(bool, bool)>(cell_id().with("field").with("edge")));
     crate::text_menu::forget_redo(ctx, cell_id().with("field"));
 }
 
@@ -1833,6 +1834,7 @@ pub fn cell_at(ctx: &egui::Context, editor: Id) -> Option<(usize, usize)> {
 enum CellMove {
     Next,
     Prev,
+    Up,
     Down,
     Close,
     Cancel,
@@ -1988,6 +1990,11 @@ fn table_cells(
     // only, and the cell stays as it was (round 16 N2).
     let menu_key = field.with("menu-open");
     let menu_was = ctx.data(|d| d.get_temp::<bool>(menu_key)).unwrap_or(false);
+    // Whether the caret sat on the field's first and last line last frame:
+    // Up and Down leave the cell only from there, so a wrapped cell's lines
+    // are still walked.
+    let edge = ctx.data(|d| d.get_temp::<(bool, bool)>(field.with("edge")));
+    let (first, last) = edge.unwrap_or_default();
     // The card's buttons, by id: focus there is still this cell's session.
     let card_ids = c.card_ids.clone();
     let mut ids = Vec::new();
@@ -2028,6 +2035,10 @@ fn table_cells(
             } else if i.consume_key(egui::Modifiers::NONE, egui::Key::Tab) {
                 Some(CellMove::Next)
             } else if i.consume_key(egui::Modifiers::NONE, egui::Key::Enter) {
+                Some(CellMove::Down)
+            } else if first && i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowUp) {
+                Some(CellMove::Up)
+            } else if last && i.consume_key(egui::Modifiers::NONE, egui::Key::ArrowDown) {
                 Some(CellMove::Down)
             } else if i.consume_key(egui::Modifiers::NONE, egui::Key::Escape) {
                 (!menu_was).then_some(CellMove::Cancel)
@@ -2128,6 +2139,11 @@ fn table_cells(
                         st.store(ui.ctx(), field);
                     }
                     crate::text_menu::attach(ui, &o, &mut buf, false, false, None, false);
+                    let end = egui::text::CCursor::new(o.galley.text().chars().count());
+                    let cur = o.state.cursor.char_range().map_or(end, |r| r.primary);
+                    let row = o.galley.layout_from_cursor(cur).row;
+                    let edge = (row == 0, row + 1 >= o.galley.rows.len());
+                    ui.data_mut(|d| d.insert_temp(field.with("edge"), edge));
                     let r = o.response;
                     if focused && over_format && !r.has_focus() {
                         let mut st = o.state;
@@ -2428,6 +2444,8 @@ fn table_cells(
         CellMove::Prev if col > 0 => col -= 1,
         CellMove::Prev if row > 0 => (row, col) = (row - 1, cols - 1),
         CellMove::Prev => {}
+        CellMove::Up if row > 0 => row -= 1,
+        CellMove::Up => {}
         CellMove::Down if row + 1 < rows => row += 1,
         CellMove::Down
         | CellMove::Close

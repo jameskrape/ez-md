@@ -3295,6 +3295,45 @@ fn a_click_into_a_cell_puts_the_caret_at_the_click() {
     }
 }
 
+/// Up and Down in an open cell move to the cell above or below, as in a
+/// spreadsheet; in a wrapped cell they first move between its lines.
+#[test]
+fn up_and_down_move_between_cell_rows() {
+    let text = "Para.\n\n| a | b |\n|---|---|\n| A long cell of words that runs on and on past the width of one line of this column for sure | zz |\n| 3 | yy |\n\nEnd.\n";
+    let at = text.find("| a").unwrap();
+    let mut w = Win::new();
+    w.step = 0.05;
+    let mut d = Document::new_untitled(Mode::Read);
+    d.text = text.into();
+    w.caret(&mut d, 0);
+    let id = super::editor_id(&d);
+    let frames = |w: &mut Win, d: &mut Document, k: egui::Key| {
+        w.run(d, vec![key(k, egui::Modifiers::NONE)]);
+        for _ in 0..3 {
+            w.run(d, vec![]);
+        }
+    };
+    super::read::edit::open_cell(&w.ctx, id, at, 2, 1);
+    frames(&mut w, &mut d, egui::Key::F24);
+    frames(&mut w, &mut d, egui::Key::ArrowUp);
+    assert_eq!(super::read::edit::cell_at(&w.ctx, id), Some((1, 1)));
+    frames(&mut w, &mut d, egui::Key::ArrowUp);
+    assert_eq!(super::read::edit::cell_at(&w.ctx, id), Some((0, 1)));
+    frames(&mut w, &mut d, egui::Key::ArrowUp);
+    assert_eq!(super::read::edit::cell_at(&w.ctx, id), Some((0, 1)));
+    frames(&mut w, &mut d, egui::Key::ArrowDown);
+    assert_eq!(super::read::edit::cell_at(&w.ctx, id), Some((1, 1)));
+    // The wrapped cell: the caret starts on its last line, so the first Up
+    // moves to its first line and the second leaves it.
+    super::read::edit::open_cell(&w.ctx, id, at, 1, 0);
+    frames(&mut w, &mut d, egui::Key::F24);
+    frames(&mut w, &mut d, egui::Key::ArrowUp);
+    assert_eq!(super::read::edit::cell_at(&w.ctx, id), Some((1, 0)));
+    frames(&mut w, &mut d, egui::Key::ArrowUp);
+    assert_eq!(super::read::edit::cell_at(&w.ctx, id), Some((0, 0)));
+    assert_eq!(d.text, text, "a move changed the table");
+}
+
 /// Round 16 S1: with a cell open, a click on text below the table closes
 /// the cell and puts the caret where the click landed, as the same click
 /// with no cell open does; typing then lands in the clicked word.
