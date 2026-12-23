@@ -37,7 +37,8 @@ cp "$exe" LICENSE README.md "$stage/"
 
 # Self-check: the hash matches and the zip holds exactly the three files.
 (cd dist && sha256sum -c "$name.sha256")
-listed=$(unzip -Z1 "dist/$name" | sort | tr '\n' ' ')
+# 7-Zip, not unzip: the Windows runners ship 7z and no unzip.
+listed=$(7z l -ba -slt "dist/$name" | sed -n "s/^Path = //p" | tr -d "\r" | LC_ALL=C sort | tr '\n' ' ')
 [ "$listed" = "LICENSE README.md ez-md.exe " ] || { echo "dist/$name holds: $listed" >&2; exit 1; }
-cmp -s "$exe" <(unzip -p "dist/$name" ez-md.exe) || { echo "dist/$name: ez-md.exe differs from $exe" >&2; exit 1; }
+cmp -s "$exe" <(7z e -so "dist/$name" ez-md.exe) || { echo "dist/$name: ez-md.exe differs from $exe" >&2; exit 1; }
 echo "dist/$name $(wc -c < "dist/$name") bytes, exe $(wc -c < "$exe") bytes"
