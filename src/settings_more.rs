@@ -1766,6 +1766,7 @@ mod tests {
     /// Finish review 3: the H1 to H6 sizes are the shared value pill, as
     /// every other number on the page: a unit ("2x") and the value set to
     /// the pill's right, not a left-aligned bare "2" in a wider box.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     #[cfg_attr(
         not(windows),
@@ -1887,6 +1888,7 @@ mod tests {
         let ctx = egui::Context::default();
         let pal = crate::theme::builtin("Light");
         crate::fonts::install(&ctx, None, None);
+        #[cfg(debug_assertions)] // the field exists only with debug assertions
         ctx.global_style_mut(|st| st.debug.show_interactive_widgets = true);
         let mut v = json!([2.0, 1.6, 1.3, 1.15, 1.0, 0.9]);
         let mut reset = egui::Rect::NOTHING;
@@ -2744,6 +2746,7 @@ mod tests {
 
     /// Drive S11b: a changed row keeps its control's width; every row keeps
     /// the Reset slot, so no field narrows under the pointer.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn a_changed_row_keeps_its_fields_width() {
         let ctx = egui::Context::default();
@@ -2776,6 +2779,7 @@ mod tests {
     /// Drive S7: a shortcut that does not parse stays in its field after it
     /// lets go, with a line saying what is wrong; a number being typed says
     /// its range.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn bad_input_says_what_is_wrong() {
         let ctx = egui::Context::default();
@@ -2901,6 +2905,7 @@ mod tests {
     /// Final review F3: in All settings, Profile's field stops on the value
     /// column as every other row's does (before the Reset column), and the
     /// break before "Look" is the one every group break uses.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn profile_sits_on_the_value_column_and_the_group_rhythm() {
         let ctx = egui::Context::default();

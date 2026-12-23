@@ -5,4 +5,17 @@
 # fallback renderer on about 1 MB. One test at a time.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-cargo test --release --locked bench_ -- --ignored --nocapture --test-threads=1 2>&1 | grep -E 'read fallback|lines|parts|idle|fence|setup page|spacing|bubble|test result'
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+if ! cargo test --release --locked bench_ -- --ignored --nocapture --test-threads=1 >"$log" 2>&1; then
+  tail -n 40 "$log" >&2
+  echo "bench-live: cargo test failed" >&2
+  exit 1
+fi
+# A filter that matches no bench test still exits 0, so require the figures.
+grep -E 'read fallback|lines|parts|idle|fence|setup page|spacing|bubble' "$log" || {
+  tail -n 20 "$log" >&2
+  echo "bench-live: no benchmark output" >&2
+  exit 1
+}
+grep -E 'test result' "$log"

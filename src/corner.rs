@@ -1330,6 +1330,7 @@ mod tests {
     /// Review of R-M7, fix 2: with the keyboard on a segment, the tab
     /// reports it to assistive tech as a radio button named for its view,
     /// checked when it is the current mode.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn the_keyboard_segment_is_reported_as_a_radio_button() {
         use egui::Key::{ArrowRight, Tab};

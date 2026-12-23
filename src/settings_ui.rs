@@ -2095,6 +2095,7 @@ mod tests {
     }
     /// Review 13 N2: a footer row, with no scroll bar beside it, keeps its
     /// highlight even in the panel: as far from the right edge as the left.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn a_footer_row_highlight_sits_evenly() {
         let ctx = egui::Context::default();
@@ -2175,6 +2176,7 @@ mod tests {
     /// row's fill and focus ring end 4 px or more left of the scroll bar, as
     /// its content does (M1), for every kind of row Tab meets: actions, the
     /// dropdown, the theme cards, steppers and switches.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn the_focused_row_keeps_clear_of_the_scroll_bar() {
         let ctx = egui::Context::default();
@@ -2361,6 +2363,7 @@ mod tests {
 
     /// Drive S4: Zoom + stays under the pointer as the zoom it sets rescales
     /// the popup, so a second click steps again.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn zoom_plus_stays_under_the_pointer() {
         let ctx = egui::Context::default();
@@ -2435,6 +2438,7 @@ mod tests {
     /// thumbnails, steppers, row chevrons, "Copy prompt") end on one line,
     /// as far in from the panel's right edge as the labels start from its
     /// left (12 px inside the 1 px outline), scrolling or not.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn trailing_elements_share_one_right_inset() {
         for h in [1400.0, 500.0] {
@@ -2527,6 +2531,7 @@ mod tests {
     /// Review 6 A7 on All settings: the search field ends on the rows' line,
     /// where a changed row's Reset ends (Profile's dropdown stops before the
     /// Reset column since final review F3).
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn all_settings_search_ends_on_the_rows_line() {
         let ctx = egui::Context::default();
@@ -2693,6 +2698,7 @@ mod tests {
 
     /// Drive S17 and S18: a stepper's minus comes before its plus in Tab
     /// order, and the button that would step past the range is dimmed.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn steppers_read_left_to_right_and_dim_at_their_ends() {
         let mut s = Settings {
@@ -2719,6 +2725,7 @@ mod tests {
 
     /// Drive N12: at the end of its range the dimmed button is no Tab stop:
     /// Tab from Smaller zoom goes past Larger zoom.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn a_dimmed_step_takes_no_keyboard_focus() {
         let mut s = Settings {
@@ -2772,6 +2779,7 @@ mod tests {
 
     /// R-M7: the popup's "Mode button" row (Menu, Cycle, Icons) sets
     /// `corner.click`, and checks the one in effect.
+    #[cfg(debug_assertions)] // reads widget info, which egui keeps only with debug assertions
     #[test]
     fn the_mode_button_row_sets_corner_click() {
         use crate::config::groups::CornerClick;

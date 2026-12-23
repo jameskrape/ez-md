@@ -1,0 +1,139 @@
+# Builds the Windows zips and creates a DRAFT release for them, run by hand:
+#   gh workflow run release.yml -f version=0.1.0
+# Nothing is public until the draft is published by hand on GitHub. Actions are
+# pinned by full commit SHA; .github/dependabot.yml keeps the pins current.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, N.N.N, equal to Cargo.toml
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-msvc, arch: x64, os: windows-latest }
+          # If this label stops working, windows-latest cross-builds arm64 (the smoke test then cannot run).
+          - { target: aarch64-pc-windows-msvc, arch: arm64, os: windows-11-arm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      TARGET: ${{ matrix.target }}
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Validate version
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run the release from main, not $GITHUB_REF"; exit 1; }
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must be N.N.N, got '$VERSION'"; exit 1; }
+          cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+          [ "$VERSION" = "$cargo_version" ] || { echo "::error::version $VERSION does not match Cargo.toml ($cargo_version)"; exit 1; }
+
+      - name: Rust toolchain
+        run: |
+          # A runner image can ship a stable older than Cargo.toml's rust-version.
+          rustup update stable --no-self-update
+          rustup show active-toolchain || rustup toolchain install
+          rustup target add "$TARGET"
+
+      - name: Repository checks
+        if: matrix.arch == 'x64'
+        run: bash scripts/check.sh
+
+      - name: Build
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --release --locked --target "$TARGET" 2>&1 | tee build.log
+          # build.rs only warns when the icon fails to embed; a release must have it.
+          if grep -q "icon not embedded" build.log; then echo "::error::icon not embedded"; exit 1; fi
+
+      - name: Smoke test (arm64)
+        if: matrix.arch == 'arm64'
+        continue-on-error: true
+        run: |
+          mkdir -p dist smoke-config
+          if EZ_MD_CONFIG_DIR="$PWD/smoke-config" "target/$TARGET/release/ez-md.exe" --render out.png Light samples/tour.md && [ -s out.png ]; then
+            echo "The arm64 build rendered a page on the runner." > dist/smoke-arm64.txt
+          else
+            echo "::warning::arm64 render failed (the runner has no GPU)"
+            echo "The arm64 build could not render a page on the runner, which has no GPU." > dist/smoke-arm64.txt
+          fi
+
+      - name: Package
+        run: bash scripts/package-windows.sh "$TARGET" "$ARCH" "$VERSION"
+
+      - name: Verify checksum
+        run: cd dist && sha256sum -c "ez-md-$VERSION-windows-$ARCH.zip.sha256"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ez-md-${{ matrix.arch }}
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            dist/smoke-*.txt
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check the files
+        run: |
+          cd dist
+          for arch in x64 arm64; do sha256sum -c "ez-md-$VERSION-windows-$arch.zip.sha256"; done
+
+      - name: Write the notes
+        run: |
+          sed "s/{VERSION}/$VERSION/g" scripts/release-notes.md > notes.md
+          if [ -f dist/smoke-arm64.txt ]; then
+            { echo; cat dist/smoke-arm64.txt; } >> notes.md
+            rm dist/smoke-arm64.txt
+          fi
+          if grep -n $'\xe2\x80\x94' notes.md; then echo "::error::notes.md has an em dash"; exit 1; fi
+
+      - name: Create the draft release
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::release v$VERSION already exists"; exit 1
+          fi
+          gh release create "v$VERSION" --draft --target "$GITHUB_SHA" --title "ez-md $VERSION" --notes-file notes.md dist/*
