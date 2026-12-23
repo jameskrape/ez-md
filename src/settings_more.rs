@@ -410,6 +410,7 @@ pub fn rows(ui: &mut Ui, c: &mut Ctx, s: &mut Settings, query: &str) {
     if query.trim().is_empty() {
         colors(ui, c, &mut v);
         files(ui, c, info.dir.as_deref());
+        about(ui, c);
     } else if shown == 0 {
         // One muted line under the field (R-Q14).
         note(
@@ -1203,6 +1204,30 @@ fn files(ui: &mut Ui, c: &Ctx, dir: Option<&Path>) {
     );
     ui.add_space(4.0);
 }
+
+/// The running version and where newer ones are, last on the page.
+fn about(ui: &mut Ui, c: &Ctx) {
+    section(ui, c, "About");
+    ui.horizontal(|ui| {
+        ui.add_space(8.0);
+        ui.label(
+            RichText::new(format!("Version {}", env!("CARGO_PKG_VERSION")))
+                .size(12.0)
+                .color(c.pal.muted.0),
+        );
+    });
+    ui.horizontal(|ui| {
+        ui.add_space(8.0);
+        ui.hyperlink_to(
+            RichText::new("See releases on GitHub").size(12.0),
+            RELEASES_URL,
+        );
+    });
+    ui.add_space(4.0);
+}
+
+/// Where new versions are published; the app itself never goes online.
+const RELEASES_URL: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases");
 
 /// The All settings filter field: Ctrl+F focuses it while that page is open.
 pub fn filter_field() -> Id {
@@ -2471,6 +2496,22 @@ mod tests {
         let id = stop.get().expect("the Profile field is no focus stop");
         let strokes = crate::style::tests::accent_strokes(Some(id), draw);
         assert_eq!(strokes.len(), 1, "{strokes:?}");
+    }
+
+    /// The page ends with the running version and a link to the releases,
+    /// so a newer build is one click away without the app going online.
+    #[test]
+    fn page_ends_with_version_and_releases_link() {
+        let ctx = egui::Context::default();
+        crate::fonts::install(&ctx, None, None);
+        let drawn = all_page_texts(&ctx, &mut Settings::default(), 2, |_| {});
+        let version = format!("Version {}", env!("CARGO_PKG_VERSION"));
+        assert!(drawn.contains(&version), "{drawn:?}");
+        assert!(
+            drawn.iter().any(|t| t == "See releases on GitHub"),
+            "{drawn:?}"
+        );
+        assert_eq!(RELEASES_URL, "https://github.com/jameskrape/ez-md/releases");
     }
 
     /// All text the All settings page draws on its `n`th frame, with
