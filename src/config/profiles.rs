@@ -309,4 +309,52 @@ mod review_09 {
         want.insert("zoom".into(), json!(1.2));
         assert_eq!(base.profiles["Night"], want);
     }
+
+    /// Every profile shipped in samples/profiles applies with no notice and
+    /// reads back as written: no value clamped, none of the wrong shape.
+    #[test]
+    fn the_sample_profiles_apply_as_written() {
+        fn same(want: &Value, got: &Value, at: &str) {
+            match (want, got) {
+                (Value::Object(w), _) => {
+                    for (k, v) in w {
+                        same(v, &got[k], &format!("{at}.{k}"));
+                    }
+                }
+                (Value::Array(w), Value::Array(g)) if w.len() == g.len() => {
+                    for (i, (a, b)) in w.iter().zip(g).enumerate() {
+                        same(a, b, &format!("{at}[{i}]"));
+                    }
+                }
+                (Value::Number(a), Value::Number(b)) => {
+                    let (a, b) = (a.as_f64().unwrap(), b.as_f64().unwrap());
+                    assert!((a - b).abs() < 1e-4, "{at}: wrote {a}, got {b}");
+                }
+                (Value::String(a), Value::String(b)) => {
+                    assert!(a.eq_ignore_ascii_case(b), "{at}: wrote {a}, got {b}")
+                }
+                _ => panic!("{at}: wrote {want}, got {got}"),
+            }
+        }
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("samples/profiles");
+        let mut seen = 0;
+        for f in std::fs::read_dir(dir).unwrap() {
+            let path = f.unwrap().path();
+            let text = std::fs::read_to_string(&path).unwrap();
+            let Value::Object(mut p) = serde_json::from_str(&text).unwrap() else {
+                panic!("{path:?} is not an object")
+            };
+            let name = p.remove("name").and_then(|n| n.as_str().map(String::from));
+            let name = name.unwrap();
+            let mut base = Settings::default();
+            base.profiles.insert(name.clone(), p.clone());
+            base.profile = Some(name.clone());
+            let mut n = Vec::new();
+            let e = effective(&base, &mut n);
+            assert!(n.is_empty(), "{name}: {n:?}");
+            same(&Value::Object(p), &json_of(&e), &name);
+            seen += 1;
+        }
+        assert_eq!(seen, 5);
+    }
 }

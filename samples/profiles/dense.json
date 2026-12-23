@@ -1,0 +1,11 @@
+{
+  "name": "Dense",
+  "reading_face": "sans",
+  "base_size": 16,
+  "line_width": 90,
+  "typography": {
+    "body_line_height": 1.3,
+    "paragraph_spacing": 0.5,
+    "heading_scale": [1.4, 1.25, 1.15, 1.1, 1.05, 1.0]
+  }
+}

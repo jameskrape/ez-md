@@ -1638,7 +1638,7 @@ mod tests {
         let sources: Vec<String> = (crate::config::themes::files(&dir).iter())
             .map(|p| p.display().to_string())
             .collect();
-        assert_eq!(sources.len(), 2, "{sources:?}");
+        assert_eq!(sources.len(), 5, "{sources:?}");
         let c = res(&Library::default(), &sources).unwrap();
         assert!(c.iter().all(Candidate::is_profile));
         assert!(type_differs(&c));
