@@ -34,7 +34,7 @@
   </picture>
   <br><b>Type on the finished page. Reshape it with one line of JSON.</b>
   <br>No preview pane, and no table pipes to line up.
-  <br><sub>Recorded from one running ez-md window, never restarted. Frame timing, the caption strip and the click ring are added; a few caret moves and the Live view are cut. Each layout change is the settings.json line shown, saved while the app ran.</sub>
+  <br><sub>Recorded in one ez-md window. The frame timing, caption strip and click ring were added afterwards, and a few caret moves and the Live view were cut. Each layout change comes from saving the settings.json line shown in the strip.</sub>
 </p>
 
 ## Why not just use VS Code?
@@ -57,7 +57,7 @@ page sits in a second pane. ez-md gives you the page, and you write on it.
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/edit-anywhere-dark.webp">
     <img src="docs/images/edit-anywhere.webp" width="800" height="440" alt="One short file in all three views: shown as plain Markdown in Source, then italic text and inline code typed in Live and styled as each closing marker lands, then a bold word typed on the finished page in Read with Ctrl+B and no markers. A last switch back to Source shows that Ctrl+B wrote the bold markers into the file.">
   </picture>
-  <br><sub>Recorded from one running ez-md window; Ctrl+Shift+E switches views. Frame timing and the caption strip are added; one caret move before the first frame is cut.</sub>
+  <br><sub>Recorded in one ez-md window, switching views with Ctrl+Shift+E. The frame timing and caption strip were added afterwards, and one caret move at the start was cut.</sub>
 </p>
 
 - **Source** is the plain text, markers dimmed.
@@ -84,8 +84,8 @@ The app is not code-signed yet, so the first launch may show "Windows protected 
 
 ## Make it yours
 
-Large print and Manuscript in the clip at the top are profiles: a few lines of
-JSON in `settings.json`.
+Large print and Manuscript, in the clip at the top, are profiles. A profile is
+a few lines of JSON in `settings.json`.
 
 ```json
 {
