@@ -60,6 +60,10 @@ pub fn parse(src: &str) -> Option<Table> {
         })
         .collect::<Option<Vec<_>>>()?;
     let n = align.len();
+    // GFM: the header has as many cells as the delimiter row.
+    if cells(lines[0]).len() != n {
+        return None;
+    }
     let rows = std::iter::once(lines[0])
         .chain(lines[2..].iter().copied())
         .map(|l| {
@@ -329,6 +333,16 @@ impl Table {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A header with more or fewer cells than the delimiter row is no table
+    /// to edit by cell: a list marker on the header line would be read as
+    /// its first cell.
+    #[test]
+    fn parse_refuses_a_header_that_does_not_match_the_delimiter() {
+        assert_eq!(parse("- | a | b |\n  |---|---|\n  | 1 | 2 |"), None);
+        assert_eq!(parse("| a |\n|---|---|"), None);
+        assert!(parse("| a | b |\n|---|---|\n| 1 |").is_some());
+    }
 
     /// A table indented under a list item keeps its indent on every line it
     /// rewrites, so the rows stay in the item and the table.
