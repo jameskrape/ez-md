@@ -2075,12 +2075,13 @@ fn table_cells(
     // The first column's text sits on the text edge:
     // its editor hangs its padding into the margin.
     let lead = if c.col == 0 { b * 0.7 } else { 0.0 };
+    // The inner margin below is whole pixels; the Area gets the fraction back.
+    let (px, py) = (b * 0.7 - 1.5, b * 0.4 - 1.5);
     let shown = egui::Area::new(cell_id().with("area"))
         .order(egui::Order::Foreground)
-        .fixed_pos(area.min - vec2(lead, 0.0))
+        .fixed_pos(area.min - vec2(lead, 0.0) + vec2(px.fract(), py.fract()))
         .show(&ctx, |ui| {
             let fill = ui.visuals().text_edit_bg_color();
-            let (px, py) = (b * 0.7 - 1.5, b * 0.4 - 1.5);
             egui::Frame::new()
                 .fill(fill)
                 .stroke(crate::style::focus_stroke(env.pal))

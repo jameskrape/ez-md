@@ -2811,12 +2811,33 @@ fn opening_a_cell_moves_no_text() {
             })
             .expect("no End.")
     };
+    // The top of the last text drawn that starts with "Prefix": the open
+    // editor's, which is painted over the page.
+    let cell_top = |shapes: &[egui::epaint::ClippedShape]| {
+        shapes
+            .iter()
+            .rev()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text().starts_with("Prefix") => {
+                    Some(t.pos.y + t.galley.rows[0].pos.y)
+                }
+                _ => None,
+            })
+            .expect("no Prefix cell")
+    };
     let id = super::editor_id(&d);
-    let before = end_top(&w.run(&mut d, vec![]));
+    let first = w.run(&mut d, vec![]);
+    let before = end_top(&first);
+    let drawn = cell_top(&first);
     super::read::edit::open_cell(&w.ctx, id, text.find("| a").unwrap(), 1, 0);
     w.run(&mut d, vec![]);
     w.run(&mut d, vec![]);
     let shapes = w.run(&mut d, vec![]);
+    let open = cell_top(&shapes);
+    assert!(
+        (open - drawn).abs() < 0.5,
+        "the cell's text moved from {drawn} to {open} as it opened"
+    );
     let card = super::read::edit::card_rect(&w.ctx).expect("no card");
     let (editor, _) = super::read::edit::editor_and_cell(&w.ctx).expect("no cell editor");
     let top = end_top(&shapes);
