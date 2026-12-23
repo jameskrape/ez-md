@@ -19,6 +19,8 @@ pub struct Style {
     pub marker: bool,
     /// Inside a table: laid out in the code font so pipes line up (R-A9).
     pub table: bool,
+    /// Raw HTML, a tag or a block: kept out of spell check (R-Q30).
+    pub html: bool,
 }
 
 // Per-byte style bits while scanning; the heading level sits in the low 3 bits.
@@ -32,6 +34,7 @@ const LIST: u16 = 1 << 9;
 const QUOTE: u16 = 1 << 10;
 const MARKER: u16 = 1 << 11;
 const TABLE: u16 = 1 << 12;
+const HTML: u16 = 1 << 13;
 
 impl Style {
     fn from_bits(b: u16) -> Style {
@@ -47,6 +50,7 @@ impl Style {
             quote: b & QUOTE != 0,
             marker: b & MARKER != 0,
             table: b & TABLE != 0,
+            html: b & HTML != 0,
         }
     }
 }
@@ -124,7 +128,11 @@ pub fn spans(text: &str) -> Vec<(Range<usize>, Style)> {
                 continue;
             }
             Event::TaskListMarker(_) | Event::Rule => 0,
-            Event::Text(_) | Event::Html(_) | Event::InlineHtml(_) if !in_meta => {
+            Event::Html(_) | Event::InlineHtml(_) if !in_meta => {
+                st[r].iter_mut().for_each(|b| *b = (*b & !MARKER) | HTML);
+                continue;
+            }
+            Event::Text(_) if !in_meta => {
                 st[r].iter_mut().for_each(|b| *b &= !MARKER);
                 continue;
             }

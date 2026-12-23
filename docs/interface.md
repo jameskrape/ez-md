@@ -108,8 +108,11 @@ What there is to change:
   setting), so a larger file in Live shows as Source, and Read stops editing
   above 256 KB.
 
-Things it does not do: export to HTML or PDF, spell check, plugins, sync, or
-fetch remote images.
+Things it does not do: export to HTML or PDF, plugins, sync, or fetch remote
+images. Spell check is off until you turn it on in All settings; on Windows it
+flags words the Windows dictionary does not know, in prose only, and a
+right-click on a flagged word offers up to five suggestions, Add to
+dictionary and Ignore.
 
 ## Find
 

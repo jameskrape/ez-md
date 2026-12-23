@@ -385,6 +385,20 @@ pub const SETTINGS: &[Meta] = &[
         "On: a middle click on the page, then moving the pointer up or down, scrolls at a speed that follows the distance."
     ),
     m!(
+        "spell_check",
+        "Editing",
+        "Spell check",
+        Bool,
+        "On: a wavy line under words the Windows dictionary does not know, in prose only; right-click one for suggestions. Windows only."
+    ),
+    m!(
+        "spell_language",
+        "Editing",
+        "Spell check language",
+        OptText,
+        "A language tag such as \"en-GB\" for spell check; null follows the Windows language."
+    ),
+    m!(
         "tab_width",
         "Editing",
         "Tab width",
@@ -956,6 +970,11 @@ pub const PALETTE: &[(&str, &str, &str)] = &[
     ("tab_inactive", "Inactive tabs", "Inactive tab labels."),
     ("danger", "Errors", "Errors and the close button's hover."),
     (
+        "spell",
+        "Spelling",
+        "The wavy line under words the spell checker does not know.",
+    ),
+    (
         "quote_italic",
         "Italic quotes",
         "true sets block quotes in italic.",
@@ -1019,6 +1038,12 @@ pub fn page_help(path: &str, help: &'static str) -> &'static str {
             "Extra space between words, as a percent of the text size. With Follow text spacing on, it is 1.33 times the text spacing; off, the number beside it. Keep it above text spacing: wider letters alone slow reading."
         }
         "shortcuts.new" => "Key chords such as Ctrl+N, separated by commas. Empty turns it off.",
+        "spell_language" => {
+            "A language tag such as en-GB. Left empty, spell check follows the Windows language."
+        }
+        "spell_check" if !cfg!(windows) => {
+            "Unavailable on this system: spell check uses the Windows dictionary."
+        }
         "dark" => "On: a dark theme, with dark controls.",
         "quote_italic" => "On: block quotes in italic.",
         "corner_outer" => "The corner's mode tab. Until you pick a color, it uses Accent.",

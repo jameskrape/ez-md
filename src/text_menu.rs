@@ -514,6 +514,30 @@ pub fn attach(
                 );
                 // One width and one text edge for every group (drive N5, AE-14).
                 ui.set_width(menu_width(page));
+                // R-Q30: a misspelt word's suggestions come first, as in
+                // Notepad and Word, then Add to dictionary and Ignore.
+                let spell: Option<std::ops::Range<usize>> = ctx
+                    .data(|d| d.get_temp(link_key.with("spell")))
+                    .flatten()
+                    .filter(|_| doc);
+                if let Some(word) = spell.clone().and_then(|r| text.get(r)).map(str::to_owned) {
+                    let r = spell.clone().unwrap_or_default();
+                    for s in crate::spell::suggestions(&ctx, &word) {
+                        if menu_row(ui, &s, "", false, true).clicked() {
+                            crate::spell::replace(&ctx, id, text, r.clone(), &s);
+                            ctx.memory_mut(|m| m.request_focus(id));
+                            done = true;
+                        }
+                    }
+                    for (label, add) in [("Add to dictionary", true), ("Ignore", false)] {
+                        if menu_row(ui, label, "", false, true).clicked() {
+                            crate::spell::accept(&ctx, &word, add);
+                            ctx.memory_mut(|m| m.request_focus(id));
+                            done = true;
+                        }
+                    }
+                    ui.separator();
+                }
                 let mut subs = Vec::new();
                 // The rule above the rows for the thing under the pointer.
                 let mut near_rule = false;
@@ -944,6 +968,11 @@ fn remember(ctx: &egui::Context, link_key: egui::Id, text: &str, at: Option<usiz
         .filter(|_| links)
         .and_then(|c| link_at(text, byte(text, c)));
     let at = at.map(|c| byte(text, c));
+    // The misspelt word under the pointer or caret (R-Q30).
+    let spell = at
+        .filter(|_| links)
+        .and_then(|b| crate::spell::target(ctx, text, b));
+    ctx.data_mut(|d| d.insert_temp(link_key.with("spell"), spell));
     // The opening fence of a fenced code block under the pointer.
     let p = crate::markdown::page::parse(text);
     let fence = at.filter(|_| links).and_then(|at| {
@@ -1104,6 +1133,21 @@ mod tests {
         // The platform answers with the clipboard, into the focused field.
         frame(&ctx, &mut text, vec![egui::Event::Paste("beta ".into())]);
         assert_eq!(text, "alpha beta gamma");
+    }
+
+    /// R-Q30: picking a spelling suggestion is one undo step.
+    #[test]
+    fn a_spelling_replacement_is_one_undo_step() {
+        let ctx = egui::Context::default();
+        let mut text = "the cat sat on teh mat".to_owned();
+        frame(&ctx, &mut text, vec![]);
+        crate::spell::replace(&ctx, id(), &mut text, 15..18, "the");
+        assert_eq!(text, "the cat sat on the mat");
+        frame(&ctx, &mut text, vec![]);
+        assert!(step(&ctx, id(), &mut text, false));
+        assert_eq!(text, "the cat sat on teh mat");
+        step(&ctx, id(), &mut text, true);
+        assert_eq!(text, "the cat sat on the mat");
     }
 
     /// An undo puts the caret where the undone change was,

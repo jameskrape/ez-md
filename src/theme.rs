@@ -152,6 +152,8 @@ pub struct Palette {
     pub tab_inactive: Hex,
     /// Errors and the close control's hover.
     pub danger: Hex,
+    /// The wavy line under a word the spell checker does not know (R-Q30).
+    pub spell: Hex,
     /// Block quotes in italic (Dracula, R-B3).
     pub quote_italic: bool,
     /// The corner's mode tab; `None` uses the accent (R-T3).
@@ -175,6 +177,7 @@ pub const LIGHT: Palette = Palette {
     selection: hex(0xD0DBF4),
     tab_inactive: hex(0x5F646D),
     danger: hex(0xB52D45),
+    spell: hex(0xB52D45),
     quote_italic: false,
     corner_outer: None,
     corner_inner: None,
@@ -203,6 +206,7 @@ pub const DARK: Palette = Palette {
     selection: hex(0x2B3B5C),
     tab_inactive: hex(0xB0B5BD),
     danger: hex(0xF28B82),
+    spell: hex(0xF28B82),
     quote_italic: false,
     corner_outer: None,
     corner_inner: None,
@@ -233,6 +237,7 @@ pub const DRACULA: Palette = Palette {
     // Foreground at 65% over the bar.
     tab_inactive: hex(0xADADAD),
     danger: hex(0xFF5555),
+    spell: hex(0xFF5555),
     quote_italic: true,
     corner_outer: None,
     corner_inner: None,
@@ -265,6 +270,7 @@ pub const SEPIA: Palette = Palette {
     selection: hex(0xBFD0E8),
     tab_inactive: hex(0x62564A),
     danger: hex(0xA3241B),
+    spell: hex(0xA3241B),
     quote_italic: false,
     corner_outer: None,
     corner_inner: None,
@@ -296,6 +302,7 @@ pub const HIGH_CONTRAST: Palette = Palette {
     selection: hex(0x1A4288),
     tab_inactive: hex(0xC4C4C4),
     danger: hex(0xFF9B8F),
+    spell: hex(0xFF9B8F),
     quote_italic: false,
     corner_outer: None,
     corner_inner: None,
@@ -520,6 +527,16 @@ mod tests {
         assert_eq!(DRACULA.mark(), hex(0x6272A4).0);
         assert!(contrast(DRACULA.mark(), DRACULA.page.0) >= 3.0);
         assert_eq!(LIGHT.mark(), LIGHT.syntax.marker.0);
+    }
+
+    /// R-Q30: the spell check squiggle is a non-text mark, 3:1 on the page.
+    #[test]
+    fn the_spell_squiggle_reads_on_the_page_in_every_theme() {
+        for k in ThemeKind::ALL {
+            let p = k.palette();
+            let r = contrast(p.spell.0, p.page.0);
+            assert!(r >= 3.0, "{k:?} spell on page is {r:.2}");
+        }
     }
 
     /// R-Q4d order, and the new-theme targets of themes-and-contrast.md

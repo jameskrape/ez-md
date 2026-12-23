@@ -21,6 +21,7 @@ mod render;
 mod settings;
 mod settings_more;
 mod settings_ui;
+mod spell;
 mod style;
 mod tabs;
 mod text_menu;

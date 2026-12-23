@@ -133,7 +133,7 @@ Watch the window change as it writes your theme and settings.
 Read %APPDATA%\ez-md\AGENT_GUIDE.md and follow it to interview me and configure ez-md for me.
 ```
 
-122 settings and 23 palette roles, all in one `settings.json` with a JSON
+124 settings and 24 palette roles, all in one `settings.json` with a JSON
 Schema beside it, and the window follows your edits without a restart.
 
 Not sure what you want? Your agent can run `ez-md --compare a.json b.json c.json`
@@ -174,10 +174,11 @@ of this:
 
 ## What it leaves out
 
-It is a Markdown editor and nothing else: no export to HTML or PDF, spell
-check, plugins, sync or remote images. Read edits files up to 256 KB; above
-that it is a read-only page. Live styles up to 300 KB; above that it shows
-as Source.
+It is a Markdown editor and nothing else: no export to HTML or PDF, plugins,
+sync or remote images. Spell check is a setting, off at first, and works on
+Windows only: it flags words the Windows dictionary does not know. Read edits
+files up to 256 KB; above that it is a read-only page. Live styles up to
+300 KB; above that it shows as Source.
 
 Saves are atomic, and unsaved edits survive a crash ([details](docs/interface.md#files)).
 

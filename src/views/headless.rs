@@ -7145,3 +7145,160 @@ fn a_size_change_at_the_same_width_remeasures_a_table() {
         "the table kept its height from the larger size"
     );
 }
+
+/// The spell check squiggles painted in `shapes`: paths in the theme's
+/// `spell` color, as (left, right, top) in screen points.
+fn squiggles(shapes: &[egui::epaint::ClippedShape], color: egui::Color32) -> Vec<(f32, f32, f32)> {
+    let mut out = Vec::new();
+    for s in shapes {
+        flat(&s.shape, &mut |sh| {
+            if let egui::Shape::Path(p) = sh
+                && p.stroke.color == egui::epaint::ColorMode::Solid(color)
+            {
+                let r = sh.visual_bounding_rect();
+                out.push((r.left(), r.right(), r.top()));
+            }
+        });
+    }
+    out
+}
+
+/// R-Q30: off by default, with no worker; on, the same word is marked in
+/// Source, Live and editable Read, and not while the caret is on it.
+#[test]
+fn spell_check_marks_the_same_word_in_every_editable_view() {
+    let text = "The cat sat on teh mat.\n";
+    let mut w = Win::new();
+    assert!(!w.settings.spell_check, "off by default");
+    let mut d = Document::new_untitled(Mode::Live);
+    d.text = text.to_owned();
+    w.caret(&mut d, 0);
+    w.run(&mut d, vec![]);
+    assert!(!crate::spell::started(&w.ctx), "a worker while off");
+    let spell = crate::theme::builtin(&w.settings.theme).spell.0;
+    for mode in [Mode::Source, Mode::Live, Mode::Read] {
+        let mut w = Win::new();
+        w.settings.spell_check = true;
+        crate::spell::use_checker(&w.ctx, crate::spell::flag_teh);
+        let mut d = Document::new_untitled(mode);
+        d.text = text.to_owned();
+        // The caret at the end of "teh", as if it had just been typed.
+        let end = text.find("teh").unwrap() + 3;
+        w.caret(&mut d, end);
+        let mut marks = Vec::new();
+        for _ in 0..200 {
+            std::thread::sleep(Duration::from_millis(5));
+            let shapes = w.run(&mut d, vec![]);
+            marks = squiggles(&shapes, spell);
+            if crate::spell::checked(&w.ctx) {
+                break;
+            }
+        }
+        assert!(crate::spell::started(&w.ctx), "{mode:?}: no worker");
+        assert!(marks.is_empty(), "{mode:?}: marked under the caret");
+        // The caret leaves the word: now it is marked, under its glyphs.
+        w.caret(&mut d, 0);
+        let shapes = w.run(&mut d, vec![]);
+        let marks = squiggles(&shapes, spell);
+        assert_eq!(marks.len(), 1, "{mode:?}: {marks:?}");
+        let teh = text_pos(&shapes, "teh");
+        let (l, r, top) = marks[0];
+        assert!(
+            l >= teh.0 - 1.0 && r <= teh.1 + 1.0 && r - l > 5.0,
+            "{mode:?}: {marks:?} {teh:?}"
+        );
+        assert!(top > teh.2, "{mode:?}: the line sits under the text");
+    }
+}
+
+/// Frames until the worker's first answer is in, then one more.
+fn spell_settle(w: &mut Win, d: &mut Document) -> Vec<egui::epaint::ClippedShape> {
+    for _ in 0..200 {
+        std::thread::sleep(Duration::from_millis(5));
+        w.run(d, vec![]);
+        if crate::spell::checked(&w.ctx) {
+            break;
+        }
+    }
+    w.run(d, vec![])
+}
+
+/// R-Q30: frames over unchanged text do not hash the whole
+/// document again, nor after the checker failed to start.
+#[test]
+fn spell_check_does_not_rehash_unchanged_text_each_frame() {
+    let text = "The cat sat on teh mat.\n\n".repeat(200);
+    for failing in [false, true] {
+        let mut w = Win::new();
+        w.settings.spell_check = true;
+        let fail: crate::spell::Opener = || Err("no dictionary".into());
+        crate::spell::use_checker(
+            &w.ctx,
+            if failing {
+                fail
+            } else {
+                crate::spell::flag_teh
+            },
+        );
+        let mut d = Document::new_untitled(Mode::Source);
+        d.text = text.clone();
+        w.caret(&mut d, 0);
+        spell_settle(&mut w, &mut d);
+        let before = crate::spell::hashes(&w.ctx);
+        for _ in 0..5 {
+            w.run(&mut d, vec![]);
+        }
+        assert_eq!(crate::spell::hashes(&w.ctx), before, "failing: {failing}");
+    }
+}
+
+/// R-Q30: Source marks a file above the editable Read cap; inert Read,
+/// which has no editor, marks nothing.
+#[test]
+fn spell_check_marks_a_large_file_in_source_but_not_in_inert_read() {
+    let text = format!(
+        "The cat sat on teh mat.\n\n{}\n",
+        "word ".repeat(super::READ_EDIT_MAX / 5 + 10)
+    );
+    let mut w = Win::new();
+    w.settings.spell_check = true;
+    crate::spell::use_checker(&w.ctx, crate::spell::flag_teh);
+    let spell = crate::theme::builtin(&w.settings.theme).spell.0;
+    let mut d = Document::new_untitled(Mode::Source);
+    d.text = text.clone();
+    w.caret(&mut d, 0);
+    let shapes = spell_settle(&mut w, &mut d);
+    assert_eq!(squiggles(&shapes, spell).len(), 1, "Source");
+    let mut w = Win::new();
+    w.settings.spell_check = true;
+    crate::spell::use_checker(&w.ctx, crate::spell::flag_teh);
+    let mut d = Document::new_untitled(Mode::Read);
+    d.text = text;
+    assert!(!super::read::editable(&d));
+    let shapes = w.run(&mut d, vec![]);
+    assert!(squiggles(&shapes, spell).is_empty(), "inert Read");
+    assert!(
+        !crate::spell::started(&w.ctx),
+        "inert Read started a worker"
+    );
+}
+
+/// Where the word `word` is drawn: (left, right, top of its row).
+fn text_pos(shapes: &[egui::epaint::ClippedShape], word: &str) -> (f32, f32, f32) {
+    let mut found = None;
+    for s in shapes {
+        flat(&s.shape, &mut |sh| {
+            if let egui::Shape::Text(t) = sh
+                && let Some(b) = t.galley.text().find(word)
+            {
+                let ch = t.galley.text()[..b].chars().count();
+                let a = t.galley.pos_from_cursor(egui::text::CCursor::new(ch));
+                let z = t
+                    .galley
+                    .pos_from_cursor(egui::text::CCursor::new(ch + word.chars().count()));
+                found = Some((t.pos.x + a.left(), t.pos.x + z.left(), t.pos.y + a.top()));
+            }
+        });
+    }
+    found.expect("word not drawn")
+}

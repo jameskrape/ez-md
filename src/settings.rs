@@ -244,6 +244,10 @@ pub struct Settings {
     pub line_numbers: bool,
     /// Middle-click autoscroll (R-M5).
     pub autoscroll: bool,
+    /// Marks words the Windows dictionary does not know; off by default (R-Q30).
+    pub spell_check: bool,
+    /// The dictionary language tag; None follows the Windows language (R-Q30).
+    pub spell_language: Option<String>,
     pub reopen_session: bool,
     /// Offer setup when ez-md starts with no settings file (R-N1a).
     pub onboarding: bool,
@@ -320,6 +324,8 @@ impl Default for Settings {
             word_wrap: true,
             line_numbers: false,
             autoscroll: true,
+            spell_check: false,
+            spell_language: None,
             reopen_session: true,
             onboarding: true,
             session: Vec::new(),

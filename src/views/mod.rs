@@ -339,6 +339,10 @@ fn show_doc(ui: &mut egui::Ui, doc: &mut Document, env: &mut Env, cut: Option<&s
                     {
                         line_numbers(ui, out, env);
                     }
+                    // R-Q30: the same marks in Source, Live and editable Read.
+                    if let Some(out) = &editor {
+                        crate::spell::mark_editor(ui, out, &doc.text, env);
+                    }
                     // R-M2: one right-click menu for every editor.
                     if let Some(out) = &editor {
                         let keys = (!doc.read_only).then_some(&env.settings.shortcuts);

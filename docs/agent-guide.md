@@ -91,6 +91,10 @@ questions that are answered.
   format the text; a click on a table cell edits it in place, Tab and Enter
   move between cells, and Escape cancels the typing in that cell, which
   Ctrl+Z brings back). Default for new tabs: Read.
+- If they write in ez-md: "Would you like spell check?" It is off by
+  default (`spell_check`). On Windows it puts a wavy line under words the
+  Windows dictionary does not know, in prose only (never code, links or
+  front matter); it does not catch every mistake.
 
 **2. Size and eyesight.**
 - Ask this before fonts and colours: size has the strongest evidence of any
@@ -268,6 +272,15 @@ Notes on that example:
   theme file. Remove a key to go back to the theme's color.
 - `profile` is the active profile's name, or `null` for none.
 - `profiles` maps a name to a partial settings object.
+- `spell_check` (default `false`) marks words the Windows dictionary does
+  not know, in Source, Live and editable Read; a right-click on one offers
+  up to five suggestions, Add to dictionary and Ignore (this session only).
+  It uses the Windows language; `spell_language` (default `null`) names
+  another tag, such as `"en-GB"`, if Windows has its dictionary. Words added
+  go to the Windows user dictionary, a plain UTF-16 word list per language
+  at `%AppData%\Microsoft\Spelling\<language>\default.dic` (for example
+  `en-US`), shared with other Windows apps; add project terms there one per
+  line. Off Windows the setting is accepted and does nothing.
 - `onboarding` (default `true`) offers setup when the app starts with no
   `settings.json`. Writing any setting creates the file, so setup does not
   come back; the person can still run it from the settings popup.

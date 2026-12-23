@@ -379,7 +379,11 @@ pub fn rows(ui: &mut Ui, c: &mut Ctx, s: &mut Settings, query: &str) {
         if m.kind == Kind::Colors || (m.path == "profile" && !s.profiles.is_empty()) {
             continue;
         }
-        if matches!(m.kind, Kind::Internal | Kind::Profiles) || m.path == "profile" {
+        // R-Q30: the spell check language is for agents to set.
+        if matches!(m.kind, Kind::Internal | Kind::Profiles)
+            || m.path == "profile"
+            || m.path == "spell_language"
+        {
             kept.push(m);
             continue;
         }
