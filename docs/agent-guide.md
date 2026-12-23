@@ -570,3 +570,64 @@ any theme file you created. The app picks up the change the same way.
 If the folder does not exist yet, the app has never started on this
 computer. You can still create the folder and `settings.json`; the app reads
 it on its first start and writes the schema and this guide beside it.
+
+## How the person sets it up
+
+This section is what the person sees in ez-md, so you can talk them
+through it.
+
+**Two ways in.** The first time ez-md starts, it offers two ways to set it
+up:
+
+- **Talk to your AI to set up** copies a prompt for you, the same prompt as
+  the popup's "Ask your agent". You ask what they like and write their
+  settings, and the window changes as you do. This file is that path.
+- **Set up in the app** opens one page of live examples: their own document
+  drawn in each theme, text size, reading font, view mode and bar position.
+  They click the one they like and it applies at once.
+
+They can skip it. **Run setup again**, at the bottom of the settings popup,
+brings it back any time.
+
+**A session goes something like this:**
+
+> **Agent:** What do you mostly open in ez-md: your own notes, READMEs from
+> projects, or plans and specs from agents? And do you mostly read them or
+> edit them?
+>
+> **Person:** Plans from agents, mostly. I read far more than I edit.
+>
+> **Agent:** How far are you from the screen, and how does the text size
+> feel? The default is 18 points; at 70 cm or more, 20 reads better. And
+> light, dark or Dracula?
+>
+> **Person:** About 75 cm, so bigger. And dark, I do this in the evening.
+>
+> **Agent:** Here is the plan: Dark theme, and a "Reviewing" profile that
+> opens files in Read at 20 points with a 66 character column. Backing up
+> your settings first. Go ahead?
+
+The result is a few lines in `settings.json`, and the open window picks
+them up on its own, with no restart:
+
+```
+{
+  "theme": "Dark",
+  "profile": "Reviewing",
+  "profiles": {
+    "Reviewing": { "default_mode": "Read", "base_size": 20, "line_width": 66 }
+  }
+}
+```
+
+**Comparing profiles.** Comparing works for how the page is set as well as
+for colours. When the person asks for a roomier page or a different font,
+compare two or three profiles: font, size, line width and spacing, each
+drawn at its real size. If they cannot fit side by side at that size, the
+window shows one at a time and 1, 2, 3 switch. Keeping one saves it to the
+active profile, and you can put back what they had. If you read images,
+`ez-md --render page.png roomy.json notes.md` draws the page off screen and
+writes the contrast figures beside it. The steps for both are under
+"Propose themes and profiles" in Recipes above.
+
+![A profile comparison: one document in two columns, each at its own font, size and line width, the header naming what differs](https://raw.githubusercontent.com/jameskrape/ez-md/main/docs/images/compare-profiles.webp)
