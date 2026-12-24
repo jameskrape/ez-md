@@ -37,7 +37,7 @@
   <br><sub>Recorded in one ez-md window. The frame timing, caption strip and click ring were added afterwards, and a few caret moves and the Live view were cut. Each layout change comes from saving the settings.json line shown in the strip.</sub>
 </p>
 
-## Why not just use VS Code?
+## "Why not just use VS Code?"
 
 VS Code is a great code editor. In a code editor, Markdown is text, and the
 page sits in a second pane. ez-md gives you the page, and you write on it.
